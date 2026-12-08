@@ -84,8 +84,12 @@ function initNavigation(lenis) {
   const mobileMenu = document.getElementById('mobile-menu')
   const navLinksContainer = document.getElementById('nav-links')
   const indicator = document.getElementById('nav-indicator')
-  const desktopLinks = document.querySelectorAll('.nav-links a[data-section]')
+  const desktopLinks = document.querySelectorAll('.nav-links [data-section]')
   const mobileLinks = document.querySelectorAll('.mobile-menu a[data-section]')
+  const navDropdown = document.getElementById('nav-dropdown')
+  const navDropdownTrigger = navDropdown?.querySelector('.nav-dropdown__trigger')
+  const mobileDropdown = document.getElementById('mobile-dropdown')
+  const mobileDropdownTrigger = mobileDropdown?.querySelector('.mobile-dropdown__trigger')
 
   // Scroll blur effect
   const updateScrolledState = () => {
@@ -116,15 +120,13 @@ function initNavigation(lenis) {
   // Active section mapping (ordered from top to bottom)
   const sectionMap = [
     { id: 'hero', nav: 'hero' },
-    { id: 'about', nav: 'about' },
-    { id: 'peel', nav: 'peel' },
     { id: 'howto', nav: 'howto' },
     { id: 'categories', nav: 'categories' },
     { id: 'featured', nav: 'products' }, // Makanan terlaris -> Produk
     { id: 'products', nav: 'products' },
-    { id: 'gallery', nav: 'gallery' },
-    { id: 'testimonials', nav: 'gallery' }, // Testimoni -> Galeri
-    { id: 'contact', nav: 'contact' },
+    { id: 'gallery', nav: 'more' }, // Galeri -> Lainnya
+    { id: 'testimonials', nav: 'more' }, // Testimoni -> Lainnya
+    { id: 'contact', nav: 'more' }, // Kontak -> Lainnya
   ]
 
   let currentActiveNav = null
@@ -217,7 +219,7 @@ function initNavigation(lenis) {
   if (navLinksContainer) {
     navLinksContainer.addEventListener('mouseleave', () => {
       isHovering = false
-      const activeLink = navLinksContainer.querySelector('a.active')
+      const activeLink = navLinksContainer.querySelector('[data-section].active')
       if (activeLink) {
         moveIndicatorToLink(activeLink)
       } else {
@@ -228,9 +230,51 @@ function initNavigation(lenis) {
 
   // Window resize: recompute indicator position
   window.addEventListener('resize', () => {
-    const activeLink = navLinksContainer?.querySelector('a.active')
+    const activeLink = navLinksContainer?.querySelector('[data-section].active')
     if (activeLink) moveIndicatorToLink(activeLink)
   })
+
+  // Desktop dropdown ("Lainnya")
+  function setDesktopDropdown(open) {
+    if (!navDropdown || !navDropdownTrigger) return
+    navDropdown.classList.toggle('is-open', open)
+    navDropdownTrigger.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
+
+  if (navDropdown && navDropdownTrigger) {
+    navDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation()
+      setDesktopDropdown(!navDropdown.classList.contains('is-open'))
+    })
+
+    navDropdown.addEventListener('mouseenter', () => setDesktopDropdown(true))
+    navDropdown.addEventListener('mouseleave', () => setDesktopDropdown(false))
+
+    navDropdown.querySelectorAll('a').forEach((item) => {
+      item.addEventListener('click', () => setDesktopDropdown(false))
+    })
+
+    document.addEventListener('click', (e) => {
+      if (!navDropdown.contains(e.target)) {
+        setDesktopDropdown(false)
+      }
+    })
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setDesktopDropdown(false)
+      }
+    })
+  }
+
+  // Mobile menu dropdown ("Lainnya")
+  if (mobileDropdown && mobileDropdownTrigger) {
+    mobileDropdownTrigger.addEventListener('click', () => {
+      const nextOpen = !mobileDropdown.classList.contains('is-open')
+      mobileDropdown.classList.toggle('is-open', nextOpen)
+      mobileDropdownTrigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false')
+    })
+  }
 
   // Mobile menu toggle
   if (toggle && mobileMenu) {
@@ -271,7 +315,7 @@ function initNavigation(lenis) {
   // Initial call
   setTimeout(() => {
     if (!isHomePage) {
-      const activeLink = navLinksContainer?.querySelector('a.active')
+      const activeLink = navLinksContainer?.querySelector('[data-section].active')
       if (activeLink) moveIndicatorToLink(activeLink)
       return
     }
