@@ -185,8 +185,11 @@ function initNavigation(lenis) {
     return 'hero'
   }
 
+  const isHomePage = Boolean(document.getElementById('hero'))
+
   let ticking = false
   function onScroll() {
+    if (!isHomePage) return
     if (!ticking) {
       window.requestAnimationFrame(() => {
         const activeNav = calculateActiveSection()
@@ -237,16 +240,25 @@ function initNavigation(lenis) {
     })
   }
 
-  // Smooth scroll untuk semua link [data-scroll-to]
+  // Smooth scroll untuk semua link [data-scroll-to] jika target ada di halaman ini
   document.querySelectorAll('[data-scroll-to]').forEach((el) => {
     el.addEventListener('click', (e) => {
+      const targetId = el.dataset.scrollTo
+      const targetEl = document.getElementById(targetId)
+      if (!targetEl) {
+        if (toggle && mobileMenu) {
+          toggle.classList.remove('active')
+          mobileMenu.classList.remove('active')
+        }
+        return
+      }
+
       e.preventDefault()
       if (toggle && mobileMenu) {
         toggle.classList.remove('active')
         mobileMenu.classList.remove('active')
       }
 
-      const targetId = el.dataset.scrollTo
       const matched = sectionMap.find((item) => item.id === targetId)
       if (matched) {
         setActiveNav(matched.nav, true)
@@ -258,6 +270,11 @@ function initNavigation(lenis) {
 
   // Initial call
   setTimeout(() => {
+    if (!isHomePage) {
+      const activeLink = navLinksContainer?.querySelector('a.active')
+      if (activeLink) moveIndicatorToLink(activeLink)
+      return
+    }
     const initialNav = calculateActiveSection()
     setActiveNav(initialNav, true)
   }, 150)

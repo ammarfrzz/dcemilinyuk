@@ -2198,3 +2198,42 @@ em { font-style: italic; color: var(--color-accent); }
   .hscroll__item-image { height: 35vh; min-height: 220px; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================
+   Subpage Top Navigation Bar (Tentang / Kenapa Kami)
+   ============================================ */
+.subpage-bar {
+  padding-top: calc(64px + 1.5rem);
+  padding-bottom: 1rem;
+  background: var(--color-bg);
+  border-bottom: 1px solid rgba(26, 41, 66, 0.08);
+}
+
+.subpage-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.subpage-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-navy);
+  background: var(--color-surface);
+  border: 1px solid rgba(26, 41, 66, 0.14);
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.subpage-back-btn:hover {
+  transform: translateX(-2px);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}

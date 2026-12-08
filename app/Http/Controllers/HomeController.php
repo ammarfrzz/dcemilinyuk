@@ -13,33 +13,7 @@ class HomeController extends Controller
     public function index(Request $request)
     {
         $categoryCode = $request->query('kategori');
-
-        // Metadata kategori untuk tab filter & section Categories.
-        // Prioritaskan data DB, fallback ke instance Category yang belum disimpan
-        // supaya accessor (image_url, dll.) tetap bekerja.
-        $categories = Category::active()->ordered()->get();
-
-        if ($categories->isEmpty()) {
-            $categories = collect(Product::CATEGORIES)
-                ->map(function ($meta, $code) {
-                    $category = new Category([
-                        'name' => $meta['name'],
-                        'icon' => $meta['icon'],
-                        'image_path' => $meta['image'],
-                        'description' => $meta['description'],
-                        'is_active' => true,
-                    ]);
-
-                    // code & slug tidak ada di $fillable, jadi diisi eksplisit
-                    $category->forceFill([
-                        'code' => $code,
-                        'slug' => Str::slug($meta['name']),
-                    ]);
-
-                    return $category;
-                })
-                ->values();
-        }
+        $categories = $this->getActiveCategories();
 
         // Validasi kategori dari query string (jika tidak ada / tidak valid, tampilkan semua).
         $selectedCategory = $categoryCode && $categories->contains('code', strtoupper($categoryCode))
@@ -76,5 +50,50 @@ class HomeController extends Controller
                 'support_address' => Setting::get('support_address'),
             ],
         ]);
+    }
+
+    public function about()
+    {
+        return view('pages.about', [
+            'categories' => $this->getActiveCategories(),
+            'productCount' => Product::available()->count(),
+        ]);
+    }
+
+    public function whyUs()
+    {
+        return view('pages.why-us');
+    }
+
+    /**
+     * Ambil daftar kategori aktif dari DB, atau fallback ke config Product::CATEGORIES.
+     */
+    private function getActiveCategories()
+    {
+        $categories = Category::active()->ordered()->get();
+
+        if ($categories->isEmpty()) {
+            $categories = collect(Product::CATEGORIES)
+                ->map(function ($meta, $code) {
+                    $category = new Category([
+                        'name' => $meta['name'],
+                        'icon' => $meta['icon'],
+                        'image_path' => $meta['image'],
+                        'description' => $meta['description'],
+                        'is_active' => true,
+                    ]);
+
+                    // code & slug tidak ada di $fillable, jadi diisi eksplisit
+                    $category->forceFill([
+                        'code' => $code,
+                        'slug' => Str::slug($meta['name']),
+                    ]);
+
+                    return $category;
+                })
+                ->values();
+        }
+
+        return $categories;
     }
 }

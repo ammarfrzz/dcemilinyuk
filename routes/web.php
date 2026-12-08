@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Route;
 
 // Public Storefront
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/tentang', [HomeController::class, 'about'])->name('about');
+Route::get('/kenapa-kami', [HomeController::class, 'whyUs'])->name('why-us');
 
 // Checkout & Multi-Step Payment Flow
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');

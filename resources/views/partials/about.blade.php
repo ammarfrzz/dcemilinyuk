@@ -30,7 +30,7 @@
                         <div class="about-stat__label text-sm">Kategori</div>
                     </div>
                     <div class="about-stat">
-                        <div class="about-stat__number" data-target="{{ $products->count() }}">0</div>
+                        <div class="about-stat__number" data-target="{{ $productCount ?? $products->count() }}">0</div>
                         <div class="about-stat__label text-sm">Produk</div>
                     </div>
                 </div>

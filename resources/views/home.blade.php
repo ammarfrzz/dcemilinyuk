@@ -5,15 +5,7 @@
     @include('partials.hero')
     <div class="section-divider"></div>
 
-    {{-- 1. Tentang kami --}}
-    @include('partials.about')
-    <div class="section-divider"></div>
-
-    {{-- 2. Kenapa pilih kami --}}
-    @include('partials.peel-reveal')
-    <div class="section-divider"></div>
-
-    {{-- 3. Cara pesan --}}
+    {{-- 1. Cara pesan --}}
     @include('partials.how-to-order')
     <div class="section-divider"></div>
 
