@@ -5,10 +5,9 @@
     <div class="container">
         <div class="category-showcase__header">
             <div class="section-header section-header--left" data-text-reveal>
-                <div class="section-label">Kategori &amp; Best Seller</div>
                 <h2 class="heading-lg">
-                    <span class="text-line">Pilih Kategori,</span>
-                    <span class="text-line">Intip <em>Juara</em>-nya</span>
+                    <span class="text-line">Pilih Kategori &</span>
+                    <span class="text-line">Lihat <em>Juara-nya</em></span>
                 </h2>
             </div>
             <p class="text-body category-showcase__lead">
@@ -22,23 +21,23 @@
                 @php $bestSeller = $categoryBestSellers[$category->code] ?? null; @endphp
 
                 <article class="cat-card cat-card--showcase">
-                    <div class="cat-card__thumb">
-                        <img src="{{ $category->image_url }}"
-                             alt="{{ $category->name }}" loading="lazy" class="cat-card__img">
-                        <div class="cat-card__overlay"></div>
-                    </div>
-
                     <div class="cat-card__body">
+                        @if ($bestSeller)
+                            <div class="cat-best__label">
+                                <span class="cat-best__crown"><i class="fa-solid fa-crown"></i></span>
+                                Paling laris di kategori
+                            </div>
+                        @else
+                            <div class="cat-best__label">
+                                <span class="cat-best__crown"><i class="fa-solid fa-crown"></i></span>
+                                Best seller segera hadir
+                            </div>
+                        @endif
+
                         <h3 class="cat-card__name">{{ $category->name }}</h3>
-                        <p class="cat-card__desc text-body">{{ $category->description }}</p>
 
                         @if ($bestSeller)
                             <div class="cat-best">
-                                <div class="cat-best__label">
-                                    <span class="cat-best__crown"><i class="fa-solid fa-crown"></i></span>
-                                    Paling laris di kategori ini
-                                </div>
-
                                 <div class="cat-best__product">
                                     <div class="cat-best__img-wrap">
                                         <img src="{{ $bestSeller->image_url }}"
@@ -50,6 +49,8 @@
                                         <h4 class="cat-best__name">{{ $bestSeller->name }}</h4>
                                         <span class="cat-best__price">{{ $bestSeller->formatted_price }}</span>
                                     </div>
+
+                                    <p class="cat-best__desc text-body">{{ $bestSeller->description }}</p>
                                 </div>
 
                                 <div class="cat-best__actions">
@@ -75,10 +76,6 @@
                             </div>
                         @else
                             <div class="cat-best cat-best--empty">
-                                <div class="cat-best__label">
-                                    <span class="cat-best__crown"><i class="fa-solid fa-crown"></i></span>
-                                    Best seller segera hadir
-                                </div>
                                 <p class="cat-best__empty-text">
                                     Menu juara untuk kategori ini sedang disiapkan. Intip pilihan lainnya dulu, yuk.
                                 </p>

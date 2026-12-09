@@ -7,13 +7,13 @@
 
                 <div data-text-reveal>
                     <h2 class="heading-lg howto-intro__title">
-                        <span class="text-line">Mudah &amp; Cepat</span>
-                        <span class="text-line">Pesan &amp; <em>Bayar</em></span>
+                        <span class="text-line">Mudah, Cepat</span>
+                        <span class="text-line">Pesan & <em>Bayar</em></span>
                     </h2>
                 </div>
 
                 <p class="howto-intro__lead">
-                    Nggak perlu install aplikasi. Pilih menu, isi alamat, lalu bayar dengan cara favoritmu —
+                    Nggak perlu install aplikasi. Pilih menu, isi alamat, lalu bayar dengan cara favoritmu
                     semuanya selesai langsung dari website.
                 </p>
 
