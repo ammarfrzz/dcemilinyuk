@@ -19,73 +19,12 @@ import { initOrderModal } from './order-modal'
 gsap.registerPlugin(ScrollTrigger)
 
 /* ============================================
-   Preloader — counter 000-100 + curtain reveal
-   Hanya dijalankan pada kunjungan pertama customer di sesi ini
-   ============================================ */
-function initPreloader(onComplete) {
-  const container = document.getElementById('preloader')
-  const counterEl = document.getElementById('preloader-counter')
-  if (!container || !counterEl) {
-    onComplete()
-    return
-  }
-
-  // Jika customer sudah pernah melihat loading screen di sesi ini (misal kembali dari checkout)
-  if (sessionStorage.getItem('dc_has_seen_preloader')) {
-    container.style.display = 'none'
-    onComplete()
-    return
-  }
-
-  const duration = 2500
-  const steps = 100
-  const interval = duration / steps
-  let current = 0
-  let hasCompleted = false
-
-  const finish = () => {
-    if (hasCompleted) return
-    hasCompleted = true
-    try {
-      sessionStorage.setItem('dc_has_seen_preloader', 'true')
-    } catch (e) {
-      // Ignore sessionStorage quota / private browsing errors
-    }
-    setTimeout(() => {
-      gsap.to(container, {
-        yPercent: -100,
-        duration: 0.8,
-        ease: 'power4.inOut',
-        onComplete,
-      })
-    }, 300)
-  }
-
-  const timer = setInterval(() => {
-    current++
-    counterEl.textContent = String(current).padStart(3, '0')
-    if (current >= steps) {
-      clearInterval(timer)
-      finish()
-    }
-  }, interval)
-
-  // Safety: jangan pernah biarkan preloader menggantung
-  setTimeout(finish, duration + 1000)
-}
-
-/* ============================================
-   Navigation — scrolled state, sliding active indicator,
-   mobile menu, smooth scroll & real-time scrollspy
+   Navigation — scrolled state, mobile menu, smooth scroll
    ============================================ */
 function initNavigation(lenis) {
   const navbar = document.getElementById('navbar')
   const toggle = document.getElementById('mobile-toggle')
   const mobileMenu = document.getElementById('mobile-menu')
-  const navLinksContainer = document.getElementById('nav-links')
-  const indicator = document.getElementById('nav-indicator')
-  const desktopLinks = document.querySelectorAll('.nav-links [data-section]')
-  const mobileLinks = document.querySelectorAll('.mobile-menu a[data-section]')
   const navDropdown = document.getElementById('nav-dropdown')
   const navDropdownTrigger = navDropdown?.querySelector('.nav-dropdown__trigger')
   const mobileDropdown = document.getElementById('mobile-dropdown')
@@ -99,139 +38,6 @@ function initNavigation(lenis) {
   }
   window.addEventListener('scroll', updateScrolledState, { passive: true })
   updateScrolledState()
-
-  // Sliding indicator positioning
-  function moveIndicatorToLink(link) {
-    if (!indicator || !navLinksContainer) return
-    if (!link) {
-      indicator.style.opacity = '0'
-      return
-    }
-    const containerRect = navLinksContainer.getBoundingClientRect()
-    const linkRect = link.getBoundingClientRect()
-    const left = linkRect.left - containerRect.left
-    const width = linkRect.width
-
-    indicator.style.opacity = '1'
-    indicator.style.transform = `translateX(${left}px)`
-    indicator.style.width = `${width}px`
-  }
-
-  // Active section mapping (ordered from top to bottom)
-  const sectionMap = [
-    { id: 'hero', nav: 'hero' },
-    { id: 'howto', nav: 'howto' },
-    { id: 'categories', nav: 'categories' },
-    { id: 'products', nav: 'products' },
-    { id: 'gallery', nav: 'more' }, // Galeri -> Lainnya
-    { id: 'testimonials', nav: 'more' }, // Testimoni -> Lainnya
-    { id: 'contact', nav: 'more' }, // Kontak -> Lainnya
-  ]
-
-  let currentActiveNav = null
-  let isHovering = false
-
-  function setActiveNav(navId, forceMove = false) {
-    if (currentActiveNav === navId && !forceMove) return
-    currentActiveNav = navId
-
-    let activeEl = null
-    desktopLinks.forEach((link) => {
-      const match = link.dataset.section === navId
-      link.classList.toggle('active', match)
-      if (match) activeEl = link
-    })
-
-    mobileLinks.forEach((link) => {
-      link.classList.toggle('active', link.dataset.section === navId)
-    })
-
-    if (!isHovering && activeEl) {
-      moveIndicatorToLink(activeEl)
-    }
-  }
-
-  // Real-time scroll spy calculation
-  function calculateActiveSection() {
-    const scrollY = window.scrollY
-    const viewportHeight = window.innerHeight
-    const docHeight = document.documentElement.scrollHeight
-
-    // 1. Bottom of page -> contact
-    if (scrollY + viewportHeight >= docHeight - 80) {
-      return 'contact'
-    }
-
-    // 2. Very top of page -> hero
-    if (scrollY < 120) {
-      return 'hero'
-    }
-
-    // 3. Scan sections from bottom to top against the trigger point (35% from viewport top)
-    const triggerY = viewportHeight * 0.35
-
-    for (let i = sectionMap.length - 1; i >= 0; i--) {
-      const item = sectionMap[i]
-      const el = document.getElementById(item.id)
-      if (!el) continue
-
-      const rect = el.getBoundingClientRect()
-      // Section is active if its top has reached or passed trigger line,
-      // and its bottom hasn't scrolled completely past the navbar
-      if (rect.top <= triggerY && rect.bottom >= 70) {
-        return item.nav
-      }
-    }
-
-    return 'hero'
-  }
-
-  const isHomePage = Boolean(document.getElementById('hero'))
-
-  let ticking = false
-  function onScroll() {
-    if (!isHomePage) return
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        const activeNav = calculateActiveSection()
-        setActiveNav(activeNav)
-        ticking = false
-      })
-      ticking = true
-    }
-  }
-
-  // Hook scroll events (both native and Lenis)
-  window.addEventListener('scroll', onScroll, { passive: true })
-  if (lenis) {
-    lenis.on('scroll', onScroll)
-  }
-
-  // Hover animations for desktop navbar
-  desktopLinks.forEach((link) => {
-    link.addEventListener('mouseenter', () => {
-      isHovering = true
-      moveIndicatorToLink(link)
-    })
-  })
-
-  if (navLinksContainer) {
-    navLinksContainer.addEventListener('mouseleave', () => {
-      isHovering = false
-      const activeLink = navLinksContainer.querySelector('[data-section].active')
-      if (activeLink) {
-        moveIndicatorToLink(activeLink)
-      } else {
-        indicator.style.opacity = '0'
-      }
-    })
-  }
-
-  // Window resize: recompute indicator position
-  window.addEventListener('resize', () => {
-    const activeLink = navLinksContainer?.querySelector('[data-section].active')
-    if (activeLink) moveIndicatorToLink(activeLink)
-  })
 
   // Desktop dropdown ("Lainnya")
   function setDesktopDropdown(open) {
@@ -302,25 +108,9 @@ function initNavigation(lenis) {
         mobileMenu.classList.remove('active')
       }
 
-      const matched = sectionMap.find((item) => item.id === targetId)
-      if (matched) {
-        setActiveNav(matched.nav, true)
-      }
-
       scrollToSection(lenis, targetId)
     })
   })
-
-  // Initial call
-  setTimeout(() => {
-    if (!isHomePage) {
-      const activeLink = navLinksContainer?.querySelector('[data-section].active')
-      if (activeLink) moveIndicatorToLink(activeLink)
-      return
-    }
-    const initialNav = calculateActiveSection()
-    setActiveNav(initialNav, true)
-  }, 150)
 }
 
 /* ============================================
@@ -885,8 +675,8 @@ function revealMain() {
   window.dispatchEvent(new Event('resize'))
 }
 
-// Preloader dulu, lalu main content muncul
-initPreloader(revealMain)
+// Main content langsung tampil tanpa loading screen
+revealMain()
 
 // Lenis + GSAP sync (port useLenis.ts)
 const lenis = initLenis()

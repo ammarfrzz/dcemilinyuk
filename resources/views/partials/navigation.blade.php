@@ -10,7 +10,7 @@
         </a>
 
         <div class="nav-links" id="nav-links">
-            <a href="{{ route('home') }}#hero" data-scroll-to="hero" data-section="hero" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+            <a href="{{ route('home') }}#hero" data-scroll-to="hero" data-section="hero">Beranda</a>
             <a href="{{ route('home') }}#howto" data-scroll-to="howto" data-section="howto">Cara Pesan</a>
             <a href="{{ route('home') }}#categories" data-scroll-to="categories" data-section="categories">Kategori</a>
             <a href="{{ route('home') }}#products" data-scroll-to="products" data-section="products">Produk</a>
@@ -59,16 +59,9 @@
                     </a>
                 </div>
             </div>
-
-            <span class="nav-indicator" id="nav-indicator"></span>
         </div>
 
         <div class="nav-actions">
-            <a href="{{ route('home') }}#products" data-scroll-to="products" class="btn-primary btn-sm btn-nav-order">
-                <i class="fa-solid fa-cart-shopping"></i>
-                <span>Pesan Sekarang</span>
-            </a>
-
             <div class="mobile-toggle" id="mobile-toggle" role="button" aria-label="Menu">
                 <span></span><span></span><span></span>
             </div>
@@ -77,7 +70,7 @@
 </nav>
 
 <div class="mobile-menu" id="mobile-menu">
-    <a href="{{ route('home') }}#hero" data-scroll-to="hero" data-section="hero" class="{{ request()->routeIs('home') ? 'active' : '' }}">Beranda</a>
+    <a href="{{ route('home') }}#hero" data-scroll-to="hero" data-section="hero">Beranda</a>
     <a href="{{ route('home') }}#howto" data-scroll-to="howto" data-section="howto">Cara Pesan</a>
     <a href="{{ route('home') }}#categories" data-scroll-to="categories" data-section="categories">Kategori</a>
     <a href="{{ route('home') }}#products" data-scroll-to="products" data-section="products">Produk</a>
@@ -102,8 +95,4 @@
             </a>
         </div>
     </div>
-
-    <a href="{{ route('home') }}#products" data-scroll-to="products" style="color: var(--color-accent); font-weight: 700;">
-        <i class="fa-solid fa-cart-shopping"></i> Pesan Sekarang
-    </a>
 </div>

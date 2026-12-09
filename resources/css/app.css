@@ -464,6 +464,7 @@ em {
   align-items: center;
   gap: clamp(0.75rem, 1.6vw, 1.85rem);
   position: relative;
+  margin-left: auto;
   padding: 4px 0;
 }
 
@@ -477,30 +478,8 @@ em {
   white-space: nowrap;
 }
 
-.nav-links a:hover,
-.nav-links a.active {
+.nav-links a:hover {
   color: #ffffff;
-}
-
-.nav-links a.active {
-  font-weight: 600;
-}
-
-.nav-indicator {
-  position: absolute;
-  bottom: 0px;
-  left: 0;
-  height: 2.5px;
-  background: var(--color-accent);
-  border-radius: 2px;
-  box-shadow: 0 0 10px rgba(255, 107, 0, 0.6);
-  pointer-events: none;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.25s ease;
-  opacity: 0;
-  transform: translateX(0);
-  width: 0;
 }
 
 .nav-actions {
@@ -828,10 +807,114 @@ em {
 .hero {
   position: relative;
   min-height: auto;
-  padding-top: calc(72px + 1.5rem);
-  padding-bottom: 2.5rem;
-  background: linear-gradient(180deg, #111D30 0%, #17263c 55%, var(--color-bg) 100%);
+  padding-top: calc(72px + clamp(1.5rem, 3vw, 2.75rem));
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+  background:
+    radial-gradient(62% 58% at 4% 10%, rgba(255, 122, 168, 0.20) 0%, rgba(255, 122, 168, 0) 64%),
+    radial-gradient(55% 50% at 16% 92%, rgba(216, 255, 79, 0.16) 0%, rgba(216, 255, 79, 0) 66%),
+    radial-gradient(58% 56% at 97% 4%, rgba(98, 231, 255, 0.18) 0%, rgba(98, 231, 255, 0) 64%),
+    radial-gradient(52% 48% at 88% 96%, rgba(255, 179, 92, 0.16) 0%, rgba(255, 179, 92, 0) 66%),
+    linear-gradient(180deg, #FFFDF9 0%, #F7F1E8 45%, var(--color-bg) 100%);
   overflow: hidden;
+  isolation: isolate;
+}
+
+/* Dotted matrix behind the banner */
+.hero-banner-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(26, 41, 66, 0.16) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+  opacity: 0.45;
+  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.5) 58%, transparent 82%);
+  mask-image: radial-gradient(ellipse 82% 76% at 50% 32%, #000 0%, rgba(0, 0, 0, 0.5) 58%, transparent 82%);
+  pointer-events: none;
+}
+
+/* Soft prism light wash */
+.hero-banner-section::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    conic-gradient(from 140deg at 50% -20%,
+      transparent 0deg,
+      rgba(255, 122, 168, 0.07) 58deg,
+      transparent 118deg,
+      rgba(98, 231, 255, 0.08) 196deg,
+      transparent 268deg),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 44%);
+  pointer-events: none;
+}
+
+.hero-banner-section__orb {
+  position: absolute;
+  z-index: 0;
+  border-radius: 50%;
+  filter: blur(30px);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: heroDrift 20s ease-in-out infinite;
+}
+
+.hero-banner-section__orb--warm {
+  width: clamp(240px, 30vw, 460px);
+  aspect-ratio: 1;
+  top: -16%;
+  left: -8%;
+  background: radial-gradient(circle at 35% 35%, rgba(255, 122, 168, 0.5), rgba(255, 179, 92, 0.14) 60%, transparent 72%);
+}
+
+.hero-banner-section__orb--cool {
+  width: clamp(190px, 24vw, 360px);
+  aspect-ratio: 1;
+  top: 2%;
+  right: -6%;
+  background: radial-gradient(circle at 40% 40%, rgba(98, 231, 255, 0.45), rgba(98, 231, 255, 0.06) 62%, transparent 72%);
+  animation-delay: -7s;
+}
+
+.hero-banner-section__orb--mint {
+  width: clamp(200px, 24vw, 360px);
+  aspect-ratio: 1;
+  top: 58%;
+  left: -10%;
+  background: radial-gradient(circle at 45% 45%, rgba(216, 255, 79, 0.4), rgba(216, 255, 79, 0.05) 62%, transparent 72%);
+  animation-delay: -13s;
+}
+
+@keyframes heroDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -20px, 0) scale(1.07);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-banner-section__orb {
+    animation: none;
+  }
+}
+
+.hero-banner-section__ring {
+  position: absolute;
+  z-index: 0;
+  width: clamp(320px, 44vw, 680px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(26, 41, 66, 0.09);
+  border-radius: 50%;
+  top: -36%;
+  right: -10%;
+  box-shadow:
+    0 0 0 26px rgba(26, 41, 66, 0.015),
+    0 0 0 27px rgba(26, 41, 66, 0.05);
+  pointer-events: none;
 }
 
 .hero-banner-container {
@@ -843,16 +926,20 @@ em {
 .banner-carousel {
   position: relative;
   width: 100%;
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  background: #111D30;
+  box-shadow:
+    0 36px 70px -28px rgba(26, 41, 66, 0.45),
+    0 12px 28px -18px rgba(26, 41, 66, 0.28),
+    0 0 0 1px rgba(26, 41, 66, 0.06);
+  background: linear-gradient(125deg, #16121f 0%, #211a30 48%, #2a1c27 100%);
 }
 
 .banner-carousel__track {
   position: relative;
   width: 100%;
-  min-height: 420px;
+  aspect-ratio: 16 / 7.2;
+  min-height: 480px;
 }
 
 /* Individual Slide */
@@ -864,9 +951,10 @@ em {
   pointer-events: none;
   display: flex;
   align-items: center;
-  padding: 3.5rem clamp(1.5rem, 5vw, 4.5rem);
+  padding: clamp(2rem, 4vw, 3.5rem) 0 clamp(2rem, 4vw, 3.5rem) clamp(1.75rem, 4.5vw, 4.25rem);
+  background: var(--slide-gradient, linear-gradient(125deg, #16121f 0%, #211a30 48%, #2a1c27 100%));
   transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  transform: scale(1.02);
+  transform: scale(1.015);
 }
 
 .banner-slide--active {
@@ -877,91 +965,288 @@ em {
   z-index: 2;
 }
 
+/* Per-slide ambient gradients (not tied to the website palette) */
+.banner-slide[data-slide-index="0"] {
+  --slide-gradient:
+    radial-gradient(75% 95% at 4% 6%, rgba(255, 122, 168, 0.32) 0%, rgba(255, 122, 168, 0) 56%),
+    radial-gradient(80% 100% at 36% 105%, rgba(124, 108, 255, 0.24) 0%, rgba(124, 108, 255, 0) 58%),
+    conic-gradient(from 200deg at 30% 55%, rgba(255, 179, 92, 0.13), transparent 32%),
+    linear-gradient(135deg, #120f19 0%, #211a30 50%, #2c1a26 100%);
+}
+
+.banner-slide[data-slide-index="1"] {
+  --slide-gradient:
+    radial-gradient(75% 95% at 5% 4%, rgba(216, 255, 79, 0.26) 0%, rgba(216, 255, 79, 0) 54%),
+    radial-gradient(80% 100% at 38% 105%, rgba(98, 231, 255, 0.22) 0%, rgba(98, 231, 255, 0) 58%),
+    conic-gradient(from 150deg at 28% 60%, rgba(120, 108, 255, 0.14), transparent 34%),
+    linear-gradient(135deg, #0d1618 0%, #14272a 50%, #1b2431 100%);
+}
+
+.banner-slide[data-slide-index="2"] {
+  --slide-gradient:
+    radial-gradient(75% 95% at 0% 0%, rgba(98, 231, 255, 0.28) 0%, rgba(98, 231, 255, 0) 54%),
+    radial-gradient(80% 100% at 40% 105%, rgba(255, 179, 92, 0.2) 0%, rgba(255, 179, 92, 0) 58%),
+    conic-gradient(from 225deg at 32% 50%, rgba(255, 122, 168, 0.14), transparent 34%),
+    linear-gradient(135deg, #11101d 0%, #1c1830 50%, #2a1a25 100%);
+}
+
+.banner-slide[data-slide-index="3"] {
+  --slide-gradient:
+    radial-gradient(75% 95% at 3% 2%, rgba(255, 179, 92, 0.3) 0%, rgba(255, 179, 92, 0) 56%),
+    radial-gradient(80% 100% at 38% 105%, rgba(255, 122, 168, 0.2) 0%, rgba(255, 122, 168, 0) 60%),
+    conic-gradient(from 190deg at 30% 58%, rgba(98, 231, 255, 0.12), transparent 32%),
+    linear-gradient(135deg, #171117 0%, #281922 50%, #25172a 100%);
+}
+
+/* Engraved-line texture over the gradient side only */
+.banner-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(118deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 18px),
+    radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.06), transparent 46%);
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.7) 36%, transparent 62%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.7) 36%, transparent 62%);
+}
+
+/* Clean imagery — no overlay, no fade, no blur */
 .banner-slide__bg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 52%;
   background-image: var(--slide-bg);
   background-size: cover;
-  background-position: center right;
+  background-position: center;
   z-index: 0;
-  transition: transform 6s ease-out;
-}
-
-.banner-slide--active .banner-slide__bg {
-  transform: scale(1.04);
-}
-
-.banner-slide__overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(90deg,
-      rgba(17, 29, 48, 0.96) 0%,
-      rgba(17, 29, 48, 0.88) 42%,
-      rgba(17, 29, 48, 0.5) 75%,
-      rgba(17, 29, 48, 0.2) 100%);
+  -webkit-clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%);
 }
 
 .banner-slide__content {
   position: relative;
   z-index: 2;
-  max-width: 600px;
+  width: 44%;
+  max-width: 540px;
 }
 
-/* Chips / Badges */
-.banner-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 1rem;
+/* Free-form abstract scrawls */
+.banner-scribble {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.95;
 }
 
-.banner-chip--hot {
-  background: rgba(255, 107, 0, 0.18);
-  color: var(--color-accent);
-  border: 1px solid rgba(255, 107, 0, 0.4);
+.banner-scribble--pink {
+  top: -2.3rem;
+  right: 0.4rem;
+  left: auto;
+  width: clamp(86px, 9vw, 130px);
+  color: #FF7AA8;
+  transform: rotate(8deg);
 }
 
-.banner-chip--fresh {
-  background: rgba(14, 165, 233, 0.18);
-  color: #38bdf8;
-  border: 1px solid rgba(14, 165, 233, 0.4);
+.banner-scribble--lime {
+  top: -1.8rem;
+  right: -1.5rem;
+  width: clamp(48px, 5vw, 72px);
+  color: #D8FF4F;
+  transform: rotate(14deg);
 }
 
-.banner-chip--warm {
-  background: rgba(234, 179, 8, 0.18);
-  color: #facc15;
-  border: 1px solid rgba(234, 179, 8, 0.4);
+.banner-scribble--cyan {
+  top: -2.4rem;
+  right: 0;
+  bottom: auto;
+  left: auto;
+  width: clamp(72px, 7vw, 104px);
+  color: #62E7FF;
+  transform: rotate(12deg);
 }
 
-.banner-chip--sweet {
-  background: rgba(236, 72, 153, 0.18);
-  color: #f472b6;
-  border: 1px solid rgba(236, 72, 153, 0.4);
+.banner-scribble--amber {
+  top: -2rem;
+  right: 1rem;
+  width: clamp(96px, 10vw, 150px);
+  color: #FFB35C;
+  transform: rotate(6deg);
 }
+
 
 /* Typography */
 .banner-title {
+  position: relative;
+  z-index: 1;
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-size: clamp(2rem, 3.5vw, 3.35rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   color: #ffffff;
-  margin-bottom: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.banner-title em {
+  font-style: italic;
+}
+
+/* Slide 1 — layered editorial type */
+.banner-title--display {
+  max-width: none;
+}
+
+.banner-title__small {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-body);
+  font-size: 0.27em;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.banner-title__big {
+  display: block;
+  font-size: 1.2em;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+}
+
+.banner-title__big em {
+  color: #FF7AA8;
+}
+
+.banner-title__script {
+  display: block;
+  margin-top: 0.28rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 0.56em;
+  letter-spacing: -0.01em;
+  color: #D8FF4F;
+}
+
+/* Slide 2 — stacked blocks and an outline echo */
+.banner-title--modern {
+  font-family: var(--font-body);
+  font-size: clamp(1.8rem, 3.1vw, 2.95rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.banner-title__top {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.5em;
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.banner-title__block {
+  display: inline-block;
+  padding: 0.03em 0.28em 0.09em;
+  border-radius: 6px;
+  background: #D8FF4F;
+  color: #17131d;
+  transform: rotate(-1.6deg);
+}
+
+.banner-title__block--ghost {
+  display: block;
+  width: max-content;
+  margin-top: 0.08rem;
+  margin-left: 0.85rem;
+  padding: 0.02em 0.1em;
+  background: transparent;
+  color: #FF7AA8;
+  border-radius: 0;
+  transform: rotate(1.4deg);
+}
+
+/* Slide 3 — serif, spaced sans, then a cyan outline */
+.banner-title--editorial {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1;
+}
+
+.banner-title__serif {
+  display: block;
+  font-style: italic;
+  color: #ffffff;
+}
+
+.banner-title__sans {
+  display: block;
+  margin-top: 0.45rem;
+  font-family: var(--font-body);
+  font-size: 0.26em;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.banner-title__stroke {
+  display: block;
+  font-style: italic;
+}
+
+.banner-title--editorial .banner-title__stroke {
+  margin-top: 0.18rem;
+  font-size: 1.02em;
+  line-height: 0.95;
+  color: #62E7FF;
+}
+
+/* Slide 4 — rotated amber display and outline */
+.banner-title--outline {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1;
+}
+
+.banner-title__twist {
+  display: block;
+  font-size: 0.8em;
+  color: #FFB35C;
+}
+
+.banner-title--outline .banner-title__stroke {
+  margin-top: 0.05rem;
+  font-size: 1.05em;
+  line-height: 0.95;
+  color: #FFB35C;
+}
+
+.banner-title--outline .banner-title__serif {
+  display: block;
+  margin-top: 0.45rem;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.3em;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .banner-desc {
-  font-size: clamp(0.9rem, 1.1vw, 1.05rem);
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.6;
+  position: relative;
+  z-index: 1;
+  font-size: clamp(0.88rem, 1.05vw, 1rem);
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.62;
   margin-bottom: 0;
-  max-width: 520px;
+  max-width: 46ch;
 }
 
 /* Actions & Buttons */
@@ -1067,40 +1352,6 @@ em {
   box-shadow: 0 4px 16px rgba(255, 107, 0, 0.45);
 }
 
-/* Bottom Pagination Pills (Takapedia Expandable Style) */
-.banner-pagination {
-  position: absolute;
-  bottom: 1.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  z-index: 10;
-  background: rgba(17, 29, 48, 0.55);
-  backdrop-filter: blur(10px);
-  padding: 0.4rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.banner-dot {
-  width: 9px;
-  height: 8px;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.35);
-  border: none;
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.banner-dot--active {
-  width: 28px;
-  background: var(--color-accent);
-  box-shadow: 0 0 10px rgba(255, 107, 0, 0.65);
-}
-
 /* Takapedia Service Feature Badges Bar */
 .banner-features-grid {
   display: grid;
@@ -1182,7 +1433,13 @@ em {
   }
 
   .banner-carousel__track {
-    min-height: 380px;
+    aspect-ratio: 16 / 8.2;
+    min-height: 420px;
+  }
+
+  .hero-banner-section__ring {
+    top: -24%;
+    right: -18%;
   }
 }
 
@@ -1193,16 +1450,79 @@ em {
   }
 
   .banner-carousel__track {
-    min-height: 340px;
+    aspect-ratio: auto;
+    min-height: 510px;
   }
 
   .banner-slide {
-    padding: 2.25rem 1.25rem 3.5rem;
     align-items: flex-end;
+    padding: 0 1.35rem 2rem;
   }
 
-  .banner-slide__overlay {
-    background: linear-gradient(180deg, rgba(17, 29, 48, 0.35) 0%, rgba(17, 29, 48, 0.92) 55%);
+  .banner-slide__bg {
+    top: 0;
+    bottom: auto;
+    width: 100%;
+    height: 44%;
+    -webkit-clip-path: none;
+    clip-path: none;
+  }
+
+  .banner-slide__content {
+    width: 100%;
+    max-width: none;
+  }
+
+  .banner-title,
+  .banner-title--editorial,
+  .banner-title--outline {
+    font-size: clamp(1.7rem, 7.6vw, 2.2rem);
+  }
+
+  .banner-title--modern {
+    font-size: clamp(1.55rem, 7vw, 2rem);
+  }
+
+  .banner-title__big {
+    font-size: 1.15em;
+  }
+
+  .banner-title__script {
+    font-size: 0.5em;
+  }
+
+  .banner-title__sans {
+    font-size: 0.28em;
+    letter-spacing: 0.24em;
+  }
+
+  .banner-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    max-width: 42ch;
+  }
+
+  .banner-scribble--pink {
+    top: -1.4rem;
+    right: 0;
+    left: auto;
+  }
+
+  .banner-scribble--lime {
+    top: -1.2rem;
+    right: 0;
+  }
+
+  .banner-scribble--amber {
+    top: -1.4rem;
+    right: 0.2rem;
+  }
+
+  .banner-scribble--cyan {
+    top: -1.4rem;
+    right: 0;
+    bottom: auto;
+    left: auto;
   }
 
   .banner-nav-btn {
@@ -1217,6 +1537,15 @@ em {
 
   .banner-nav-btn--next {
     right: 0.5rem;
+  }
+
+  .hero-banner-section__orb--warm {
+    top: -8%;
+    left: -18%;
+  }
+
+  .hero-banner-section__ring {
+    display: none;
   }
 }
 
