@@ -32,6 +32,14 @@ class HomeController extends Controller
             // Best seller untuk section Featured (8 teratas berdasarkan sold)
             'bestSellers' => Product::bestSellers(),
 
+            // Best seller per kategori (dipakai di section Kategori & Best Seller)
+            'categoryBestSellers' => Product::available()
+                ->orderByDesc('sold')
+                ->orderByDesc('rating')
+                ->get()
+                ->unique('category')
+                ->keyBy('category'),
+
             // Metadata kategori untuk tab filter & section Categories
             'categories' => $categories,
 

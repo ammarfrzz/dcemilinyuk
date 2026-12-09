@@ -7,13 +7,10 @@
     {{-- 1. Cara pesan --}}
     @include('partials.how-to-order')
 
-    {{-- 4. Pilih kategori favoritmu --}}
+    {{-- 4. Kategori favorit + best seller per kategori --}}
     @include('partials.categories')
 
-    {{-- 5. Makanan terlaris --}}
-    @include('partials.featured')
-
-    {{-- 6. Semua produk kami --}}
+    {{-- 5. Semua produk kami --}}
     @include('partials.products')
 
     {{-- 8. Testimoni --}}

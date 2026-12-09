@@ -122,7 +122,6 @@ function initNavigation(lenis) {
     { id: 'hero', nav: 'hero' },
     { id: 'howto', nav: 'howto' },
     { id: 'categories', nav: 'categories' },
-    { id: 'featured', nav: 'products' }, // Makanan terlaris -> Produk
     { id: 'products', nav: 'products' },
     { id: 'gallery', nav: 'more' }, // Galeri -> Lainnya
     { id: 'testimonials', nav: 'more' }, // Testimoni -> Lainnya
@@ -928,12 +927,12 @@ function initHeroBannerCarousel() {
    Category Cards — filter & scroll to products
    ============================================ */
 function initCategoryCardActions() {
-  const cards = document.querySelectorAll('.cat-card[data-category-filter]')
-  if (!cards.length) return
+  const triggers = document.querySelectorAll('[data-category-filter]')
+  if (!triggers.length) return
 
-  cards.forEach((card) => {
-    const handleAction = () => {
-      const catKey = card.dataset.categoryFilter
+  triggers.forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const catKey = trigger.dataset.categoryFilter
       if (!catKey) return
 
       // Find matching product tab
@@ -946,14 +945,6 @@ function initCategoryCardActions() {
       const target = document.getElementById('products')
       if (target) {
         target.scrollIntoView({ behavior: 'smooth' })
-      }
-    }
-
-    card.addEventListener('click', handleAction)
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        handleAction()
       }
     })
   })

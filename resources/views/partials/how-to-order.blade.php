@@ -1,59 +1,96 @@
-{{-- HowToOrder: step cards dengan foto visual eksternal & staggered reveal --}}
+{{-- HowToOrder: intro panel navy + timeline langkah modern, tetap dengan tema DcemilinYuk --}}
 <section class="section howto-section" id="howto">
     <div class="container">
-        <div class="section-header">
-            <div data-text-reveal>
-                <div class="section-label">Cara Pesan</div>
-                <h2 class="heading-lg">
-                    <span class="text-line">Mudah & Cepat</span>
-                    <span class="text-line">Pesan & <em>Bayar</em></span>
-                </h2>
-            </div>
-            <p class="text-body">Pesan cemilan favoritmu langsung lewat website dengan 3 langkah mudah dan praktis.</p>
-        </div>
+        <div class="howto-shell">
+            <div class="howto-intro">
+                <div class="howto-intro__glow" aria-hidden="true"></div>
 
-        <div class="steps-grid" data-stagger-reveal data-reveal-target=".step-card">
-            <div class="step-card">
-                <div class="step-card__media">
-                    <img src="{{ asset('images/howto/step-1.webp') }}" alt="Pilih Menu" loading="lazy" class="step-card__img">
-                    <div class="step-card__num">01</div>
+                <div data-text-reveal>
+                    <div class="section-label">Cara Pesan</div>
+                    <h2 class="heading-lg howto-intro__title">
+                        <span class="text-line">Mudah &amp; Cepat</span>
+                        <span class="text-line">Pesan &amp; <em>Bayar</em></span>
+                    </h2>
                 </div>
-                <div class="step-card__body">
-                    <div class="step-card__icon"><i class="fa-solid fa-utensils"></i></div>
-                    <h4 class="step-card__title">Pilih Menu Favorit</h4>
-                    <p class="step-card__desc text-body">
-                        Lihat katalog cemilan dan minuman lezat kami, lalu klik tombol <strong>Pesan Sekarang</strong> pada menu pilihanmu.
-                    </p>
-                </div>
-            </div>
 
-            <div class="step-card">
-                <div class="step-card__media">
-                    <img src="{{ asset('images/howto/step-2.webp') }}" alt="Isi Data & Alamat" loading="lazy" class="step-card__img">
-                    <div class="step-card__num">02</div>
+                <p class="howto-intro__lead">
+                    Nggak perlu install aplikasi. Pilih menu, isi alamat, lalu bayar dengan cara favoritmu —
+                    semuanya selesai langsung dari website.
+                </p>
+
+                <ul class="howto-perks">
+                    <li><i class="fa-solid fa-circle-check"></i> Tanpa aplikasi</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Bisa COD</li>
+                    <li><i class="fa-solid fa-circle-check"></i> Konfirmasi WhatsApp</li>
+                </ul>
+
+                <div class="howto-payments">
+                    <span class="howto-payments__label">Pembayaran tersedia</span>
+                    <div class="howto-payments__list">
+                        <span class="howto-pay"><i class="fa-solid fa-building-columns"></i> Transfer Bank</span>
+                        <span class="howto-pay"><i class="fa-solid fa-qrcode"></i> QRIS</span>
+                        <span class="howto-pay"><i class="fa-solid fa-money-bill-wave"></i> COD</span>
+                    </div>
                 </div>
-                <div class="step-card__body">
-                    <div class="step-card__icon"><i class="fa-solid fa-map-location-dot"></i></div>
-                    <h4 class="step-card__title">Isi Data & Alamat</h4>
-                    <p class="step-card__desc text-body">
-                        Isi form data diri dan alamat pengantaran lengkap agar kurir kami dapat mengantarkan pesanan dengan tepat waktu.
-                    </p>
-                </div>
+
+                <a href="#products" data-scroll-to="products" class="btn-primary howto-intro__cta">
+                    <span>Mulai Pesan Sekarang</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
             </div>
 
-            <div class="step-card">
-                <div class="step-card__media">
-                    <img src=" {{ asset('images/howto/step-3.webp') }}" alt="Pilih Pembayaran" loading="lazy" class="step-card__img">
-                    <div class="step-card__num">03</div>
-                </div>
-                <div class="step-card__body">
-                    <div class="step-card__icon"><i class="fa-solid fa-credit-card"></i></div>
-                    <h4 class="step-card__title">Pilih Pembayaran & Nikmati</h4>
-                    <p class="step-card__desc text-body">
-                        Review pesanan dan pilih metode pembayaran favoritmu: <strong>Transfer Bank, QRIS, atau COD</strong> saat pesanan tiba!
-                    </p>
-                </div>
-            </div>
+            <ol class="howto-timeline" data-stagger-reveal data-reveal-target=".howto-step">
+                <li class="howto-step">
+                    <div class="howto-step__marker"><span>01</span></div>
+                    <div class="howto-step__card">
+                        <div class="howto-step__content">
+                            <div class="howto-step__icon"><i class="fa-solid fa-utensils"></i></div>
+                            <h3 class="howto-step__title">Pilih Menu Favorit</h3>
+                            <p class="howto-step__desc">
+                                Jelajahi katalog cemilan dan minuman, lalu tekan
+                                <strong>Pesan Sekarang</strong> pada menu pilihanmu.
+                            </p>
+                        </div>
+                        <div class="howto-step__thumb">
+                            <img src="{{ asset('images/howto/step-1.webp') }}" alt="Pilih Menu" loading="lazy">
+                        </div>
+                    </div>
+                </li>
+
+                <li class="howto-step">
+                    <div class="howto-step__marker"><span>02</span></div>
+                    <div class="howto-step__card">
+                        <div class="howto-step__content">
+                            <div class="howto-step__icon"><i class="fa-solid fa-map-location-dot"></i></div>
+                            <h3 class="howto-step__title">Isi Data &amp; Alamat</h3>
+                            <p class="howto-step__desc">
+                                Lengkapi nama, nomor WhatsApp, dan alamat pengantaran agar
+                                kurir kami sampai tepat waktu.
+                            </p>
+                        </div>
+                        <div class="howto-step__thumb">
+                            <img src="{{ asset('images/howto/step-2.webp') }}" alt="Isi Data & Alamat" loading="lazy">
+                        </div>
+                    </div>
+                </li>
+
+                <li class="howto-step">
+                    <div class="howto-step__marker"><span>03</span></div>
+                    <div class="howto-step__card">
+                        <div class="howto-step__content">
+                            <div class="howto-step__icon"><i class="fa-solid fa-credit-card"></i></div>
+                            <h3 class="howto-step__title">Pilih Pembayaran &amp; Nikmati</h3>
+                            <p class="howto-step__desc">
+                                Review pesanan, lalu bayar via <strong>Transfer Bank, QRIS, atau COD</strong>
+                                saat pesanan tiba.
+                            </p>
+                        </div>
+                        <div class="howto-step__thumb">
+                            <img src="{{ asset('images/howto/step-3.webp') }}" alt="Pilih Pembayaran" loading="lazy">
+                        </div>
+                    </div>
+                </li>
+            </ol>
         </div>
     </div>
 </section>
