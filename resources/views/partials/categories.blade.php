@@ -26,14 +26,6 @@
                         <img src="{{ $category->image_url }}"
                              alt="{{ $category->name }}" loading="lazy" class="cat-card__img">
                         <div class="cat-card__overlay"></div>
-                        <span class="cat-card__kicker">
-                            <i class="{{ $category->icon }}"></i>
-                            {{ $category->name }}
-                        </span>
-                        <span class="cat-card__rank-label">
-                            <i class="fa-solid fa-crown"></i>
-                            Best Seller
-                        </span>
                     </div>
 
                     <div class="cat-card__body">
@@ -52,15 +44,10 @@
                                         <img src="{{ $bestSeller->image_url }}"
                                              alt="{{ $bestSeller->name }}" loading="lazy"
                                              class="cat-best__img">
-                                        <span class="cat-best__rank">#1</span>
                                     </div>
 
                                     <div class="cat-best__info">
                                         <h4 class="cat-best__name">{{ $bestSeller->name }}</h4>
-                                        <div class="cat-best__meta">
-                                            <span><i class="fa-solid fa-star"></i> {{ $bestSeller->rating }}</span>
-                                            <span><i class="fa-solid fa-fire"></i> {{ $bestSeller->sold }} terjual</span>
-                                        </div>
                                         <span class="cat-best__price">{{ $bestSeller->formatted_price }}</span>
                                     </div>
                                 </div>

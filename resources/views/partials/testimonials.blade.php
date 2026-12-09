@@ -74,18 +74,6 @@
                         <i class="fa-solid fa-quote-right"></i>
                     </div>
 
-                    <div class="testimonial-card__header">
-                        <div class="testimonial-stars-wrap">
-                            <div class="testimonial-stars">
-                                @for ($s = 0; $s < $t['stars']; $s++)
-                                    <i class="fa-solid fa-star"></i>
-                                @endfor
-                            </div>
-                            <span class="testimonial-rating-score">{{ number_format($t['stars'], 1) }}</span>
-                        </div>
-                        <span class="testimonial-tag">{{ $t['tag'] }}</span>
-                    </div>
-
                     <div class="testimonial-body">
                         <div class="testimonial-text">"{{ $t['text'] }}"</div>
                     </div>

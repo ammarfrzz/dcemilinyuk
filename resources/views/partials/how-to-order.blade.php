@@ -6,7 +6,6 @@
                 <div class="howto-intro__glow" aria-hidden="true"></div>
 
                 <div data-text-reveal>
-                    <div class="section-label">Cara Pesan</div>
                     <h2 class="heading-lg howto-intro__title">
                         <span class="text-line">Mudah &amp; Cepat</span>
                         <span class="text-line">Pesan &amp; <em>Bayar</em></span>

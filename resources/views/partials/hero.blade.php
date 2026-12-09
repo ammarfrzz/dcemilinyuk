@@ -11,10 +11,6 @@
                     <div class="banner-slide__bg"></div>
                     <div class="banner-slide__overlay"></div>
                     <div class="banner-slide__content">
-                        <div class="banner-chip banner-chip--hot">
-                            <i class="fa-solid fa-fire"></i>
-                            <span>Best Seller Pekan Ini</span>
-                        </div>
                         <h1 class="banner-title">
                             Sensasi Renyah Gurih <br>
                             <span class="text-accent">Risol Mayo & Gorengan</span>
@@ -31,10 +27,6 @@
                     <div class="banner-slide__bg"></div>
                     <div class="banner-slide__overlay"></div>
                     <div class="banner-slide__content">
-                        <div class="banner-chip banner-chip--fresh">
-                            <i class="fa-solid fa-snowflake"></i>
-                            <span>Kesegaran Maksimal</span>
-                        </div>
                         <h2 class="banner-title">
                             Es Teh Tarik & <br>
                             <span class="text-accent">Kopi Susu Creamy</span>
@@ -51,10 +43,6 @@
                     <div class="banner-slide__bg"></div>
                     <div class="banner-slide__overlay"></div>
                     <div class="banner-slide__content">
-                        <div class="banner-chip banner-chip--warm">
-                            <i class="fa-solid fa-utensils"></i>
-                            <span>Menu Kenyang Mantap</span>
-                        </div>
                         <h2 class="banner-title">
                             Nasi Uduk Gurih & <br>
                             <span class="text-accent">Chicken Katsu Crispy</span>
@@ -71,10 +59,6 @@
                     <div class="banner-slide__bg"></div>
                     <div class="banner-slide__overlay"></div>
                     <div class="banner-slide__content">
-                        <div class="banner-chip banner-chip--sweet">
-                            <i class="fa-solid fa-cake-candles"></i>
-                            <span>Manis & Lumer di Lidah</span>
-                        </div>
                         <h2 class="banner-title">
                             Bolen Pisang Renyah & <br>
                             <span class="text-accent">Donat Kentang Lembut</span>
