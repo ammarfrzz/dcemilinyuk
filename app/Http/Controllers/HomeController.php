@@ -65,6 +65,11 @@ class HomeController extends Controller
         return view('pages.why-us');
     }
 
+    public function gallery()
+    {
+        return view('pages.gallery');
+    }
+
     /**
      * Ambil daftar kategori aktif dari DB, atau fallback ke config Product::CATEGORIES.
      */

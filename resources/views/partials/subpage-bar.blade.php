@@ -5,10 +5,5 @@
             <i class="fa-solid fa-arrow-left"></i>
             <span>Kembali ke Beranda</span>
         </a>
-
-        <a href="{{ route('home') }}#products" class="btn-primary btn-sm">
-            <i class="fa-solid fa-bag-shopping"></i>
-            <span>Lihat Produk &amp; Pesan</span>
-        </a>
     </div>
 </div>

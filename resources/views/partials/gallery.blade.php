@@ -22,7 +22,7 @@
             ];
         @endphp
 
-        <div class="gallery__grid" data-gallery-grid>
+        <div class="gallery__grid">
             @foreach ($galleryImages as $img)
                 <div class="gallery-item gallery-item--{{ $img['span'] }}">
                     <img src="{{ $img['src'] }}" alt="{{ $img['alt'] }}" loading="lazy">

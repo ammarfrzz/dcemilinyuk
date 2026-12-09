@@ -2,7 +2,7 @@
 <section class="section about-section" id="about">
     <div class="container">
         <div class="about-grid">
-            <div class="about-image" data-clip-reveal>
+            <div class="about-image">
                 <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&auto=format&fit=crop&fm=webp&q=80"
                      alt="Pedagang lokal DcemilinYuk">
             </div>

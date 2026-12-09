@@ -1,6 +1,6 @@
 {{-- Navbar horizontal: fokus pemesanan & katalog + dropdown info yang rapi --}}
 @php
-    $isMoreActive = request()->routeIs('about', 'why-us');
+    $isMoreActive = request()->routeIs('about', 'why-us', 'gallery');
 @endphp
 
 <nav class="navbar" id="navbar">
@@ -48,25 +48,13 @@
 
                     <div class="nav-dropdown__divider"></div>
 
-                    <a href="{{ route('home') }}#gallery"
-                       data-scroll-to="gallery"
-                       class="nav-dropdown__item"
+                    <a href="{{ route('gallery') }}"
+                       class="nav-dropdown__item {{ request()->routeIs('gallery') ? 'is-current' : '' }}"
                        role="menuitem">
                         <span class="nav-dropdown__icon"><i class="fa-solid fa-images"></i></span>
                         <span class="nav-dropdown__text">
                             <strong>Galeri</strong>
                             <small>Foto sajian &amp; menu</small>
-                        </span>
-                    </a>
-
-                    <a href="{{ route('home') }}#testimonials"
-                       data-scroll-to="testimonials"
-                       class="nav-dropdown__item"
-                       role="menuitem">
-                        <span class="nav-dropdown__icon"><i class="fa-solid fa-star"></i></span>
-                        <span class="nav-dropdown__text">
-                            <strong>Testimoni</strong>
-                            <small>Ulasan pelanggan kami</small>
                         </span>
                     </a>
                 </div>
@@ -109,11 +97,8 @@
             <a href="{{ route('why-us') }}" class="{{ request()->routeIs('why-us') ? 'active' : '' }}">
                 <i class="fa-solid fa-award"></i> Kenapa Kami
             </a>
-            <a href="{{ route('home') }}#gallery" data-scroll-to="gallery">
+            <a href="{{ route('gallery') }}" class="{{ request()->routeIs('gallery') ? 'active' : '' }}">
                 <i class="fa-solid fa-images"></i> Galeri
-            </a>
-            <a href="{{ route('home') }}#testimonials" data-scroll-to="testimonials">
-                <i class="fa-solid fa-star"></i> Testimoni
             </a>
         </div>
     </div>

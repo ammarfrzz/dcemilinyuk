@@ -1,6 +1,5 @@
 {{-- PeelReveal: bars peel away saat scroll, konten "Kenapa Pilih Kami" (port PeelReveal.tsx) --}}
 <section class="peel section" id="peel">
-    <div class="peel__bars" id="peel-bars"></div>
     <div class="peel__content container" id="peel-content">
         <div class="peel__grid">
             <div class="peel__text">
