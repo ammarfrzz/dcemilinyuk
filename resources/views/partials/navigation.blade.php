@@ -54,19 +54,19 @@
                        role="menuitem">
                         <span class="nav-dropdown__icon"><i class="fa-solid fa-images"></i></span>
                         <span class="nav-dropdown__text">
-                            <strong>Galeri &amp; Testimoni</strong>
-                            <small>Foto sajian &amp; ulasan</small>
+                            <strong>Galeri</strong>
+                            <small>Foto sajian &amp; menu</small>
                         </span>
                     </a>
 
-                    <a href="{{ route('home') }}#contact"
-                       data-scroll-to="contact"
+                    <a href="{{ route('home') }}#testimonials"
+                       data-scroll-to="testimonials"
                        class="nav-dropdown__item"
                        role="menuitem">
-                        <span class="nav-dropdown__icon"><i class="fa-solid fa-headset"></i></span>
+                        <span class="nav-dropdown__icon"><i class="fa-solid fa-star"></i></span>
                         <span class="nav-dropdown__text">
-                            <strong>Kontak &amp; Bantuan</strong>
-                            <small>Info pemesanan online</small>
+                            <strong>Testimoni</strong>
+                            <small>Ulasan pelanggan kami</small>
                         </span>
                     </a>
                 </div>
@@ -110,10 +110,10 @@
                 <i class="fa-solid fa-award"></i> Kenapa Kami
             </a>
             <a href="{{ route('home') }}#gallery" data-scroll-to="gallery">
-                <i class="fa-solid fa-images"></i> Galeri &amp; Testimoni
+                <i class="fa-solid fa-images"></i> Galeri
             </a>
-            <a href="{{ route('home') }}#contact" data-scroll-to="contact">
-                <i class="fa-solid fa-headset"></i> Kontak &amp; Bantuan
+            <a href="{{ route('home') }}#testimonials" data-scroll-to="testimonials">
+                <i class="fa-solid fa-star"></i> Testimoni
             </a>
         </div>
     </div>
