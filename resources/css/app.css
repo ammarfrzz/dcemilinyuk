@@ -1603,8 +1603,28 @@ em {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
+}
+
+/* Halaman katalog lengkap: 4 menu per baris di desktop */
+.products-section--full .products-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Katalog: menyesuaikan di layar lebih kecil */
+@media (max-width: 1199px) {
+  .products-grid,
+  .products-section--full .products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  .products-grid,
+  .products-section--full .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .product-card {
@@ -1732,6 +1752,32 @@ em {
 .product-card__btn {
   width: 100%;
   justify-content: center;
+}
+
+.products-more {
+  margin-top: clamp(2rem, 4vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+
+.products-more__hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.products-more__btn {
+  padding: 0.8rem 1.9rem;
+}
+
+.products-more__btn i {
+  transition: transform 0.3s var(--ease-out-expo);
+}
+
+.products-more__btn:hover i {
+  transform: translateX(4px);
 }
 
 /* ============================================
@@ -2186,6 +2232,103 @@ em {
 
 .testimonials-section .text-body {
   color: rgba(255, 255, 255, 0.7);
+}
+
+/* Horizontal scroll driven by vertical page scroll */
+.testimonials-hscroll {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow: hidden;
+  padding: clamp(0.5rem, 2vw, 1.25rem) 0 clamp(1.5rem, 3vw, 2rem);
+}
+
+.testimonials-track {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(1rem, 2vw, 1.5rem);
+  width: max-content;
+  padding: 0 clamp(1.25rem, 8vw, 8rem);
+  will-change: transform;
+}
+
+.testimonial-card--slide {
+  width: min(430px, 78vw);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 320px;
+}
+
+.testimonial-card--slide .testimonial-body {
+  flex: 1;
+}
+
+.testimonial-card--slide .testimonial-text {
+  min-height: 0;
+}
+
+.testimonial-tag {
+  margin-left: auto;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.testimonials-progress {
+  width: min(520px, 68vw);
+  height: 3px;
+  margin: 1.5rem auto 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.testimonials-progress__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (max-width: 768px) {
+  .testimonials-hscroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 1rem;
+  }
+
+  .testimonials-hscroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .testimonials-track {
+    padding: 0 1.25rem;
+    gap: 1rem;
+  }
+
+  .testimonial-card--slide {
+    width: 82vw;
+    min-height: 0;
+    scroll-snap-align: center;
+  }
+
+  .testimonials-progress {
+    display: none;
+  }
 }
 
 .testimonials-content {
@@ -3168,7 +3311,8 @@ em {
     gap: 2rem;
   }
 
-  .products-grid {
+  .products-grid,
+  .products-section--full .products-grid {
     grid-template-columns: 1fr;
   }
 

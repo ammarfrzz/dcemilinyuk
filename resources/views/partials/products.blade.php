@@ -1,10 +1,25 @@
-{{-- Products: grid produk dari DB + filter tab kategori + tombol WA (port Products.tsx) --}}
-<section class="section products-section" id="products">
+{{-- Products: katalog produk + filter tab kategori + tombol WA.
+     Di beranda hanya menampilkan 6 menu (teaser); halaman /menu menampilkan semua dengan grid 4 kolom. --}}
+@php $fullCatalog = $fullCatalog ?? false; @endphp
+
+<section class="section products-section {{ $fullCatalog ? 'products-section--full' : '' }}" id="products">
     <div class="container">
         <div class="section-header">
-            <div class="section-label">Katalog Produk</div>
-            <h2 class="heading-lg">Semua <em>Produk</em> Kami</h2>
-            <p class="text-body">Pilih cemilan dan minuman favoritmu, lalu pesan dan bayar langsung di website!</p>
+            <div class="section-label">{{ $fullCatalog ? 'Katalog Lengkap' : 'Pilihan Menu' }}</div>
+            <h2 class="heading-lg">
+                @if ($fullCatalog)
+                    Semua <em>Menu</em> Kami
+                @else
+                    Menu <em>Pilihan</em> Kami
+                @endif
+            </h2>
+            <p class="text-body">
+                @if ($fullCatalog)
+                    Jelajahi seluruh menu cemilan dan minuman favoritmu, lalu pesan dan bayar langsung di website!
+                @else
+                    Enam menu pilihan untuk kamu cicipi dulu. Lihat katalog lengkap untuk semua menu kami.
+                @endif
+            </p>
         </div>
 
         {{-- Filter tab kategori (Semua + tiap kategori dari DB metadata) --}}
@@ -15,9 +30,10 @@
             @endforeach
         </div>
 
-        <div class="products-grid" id="products-grid">
+        <div class="products-grid" id="products-grid" @unless ($fullCatalog) data-max-visible="6" @endunless>
             @foreach ($products as $product)
-                <div class="product-card" data-category="{{ $product->category }}">
+                <div class="product-card" data-category="{{ $product->category }}"
+                     @if (! $fullCatalog && $loop->index >= 6) style="display: none" @endif>
                     @if ($product->badge)
                         <span class="product-badge {{ $product->badge_class }}">{{ $product->badge_label }}</span>
                     @endif
@@ -51,5 +67,15 @@
                 </div>
             @endforeach
         </div>
+
+        @unless ($fullCatalog)
+            <div class="products-more">
+                <p class="products-more__hint">Masih banyak menu lain yang siap menemani harimu.</p>
+                <a href="{{ route('menu') }}" class="btn-primary products-more__btn">
+                    <span>Lihat Semua Menu</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        @endunless
     </div>
 </section>

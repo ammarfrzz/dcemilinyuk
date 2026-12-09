@@ -73,6 +73,19 @@ class HomeController extends Controller
         return view('pages.why-us');
     }
 
+    public function menu()
+    {
+        return view('pages.menu', [
+            'products' => Product::available()
+                ->with('categoryInfo:id,name,code,icon')
+                ->orderBy('category')
+                ->orderBy('name')
+                ->get(),
+            'categories' => $this->getActiveCategories(),
+            'fullCatalog' => true,
+        ]);
+    }
+
     public function gallery()
     {
         return view('pages.gallery');

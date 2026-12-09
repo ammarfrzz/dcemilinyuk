@@ -377,13 +377,17 @@ function initProductFilter() {
   tabs.querySelectorAll('.product-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       const filter = tab.dataset.filter
+      const maxVisible = parseInt(grid.dataset.maxVisible || '0', 10)
 
       tabs.querySelectorAll('.product-tab').forEach((t) => t.classList.remove('product-tab--active'))
       tab.classList.add('product-tab--active')
 
       const cards = grid.querySelectorAll('.product-card')
+      let shown = 0
       cards.forEach((card) => {
-        const show = filter === 'all' || card.dataset.category === filter
+        const matches = filter === 'all' || card.dataset.category === filter
+        const show = matches && (!maxVisible || shown < maxVisible)
+        if (show) shown++
         card.style.display = show ? '' : 'none'
       })
 
@@ -640,135 +644,56 @@ function initAboutStats() {
 }
 
 /* ============================================
-   Testimonials — auto-rotating quotes
-   (port Testimonials.tsx)
+   Testimonials — horizontal scroll saat halaman di-scroll
    ============================================ */
 function initTestimonials() {
-  const root = document.querySelector('[data-testimonials]')
-  if (!root) return
+  const container = document.querySelector('[data-testimonials-container]')
+  const track = document.querySelector('[data-testimonials-track]')
+  if (!container || !track) return
 
-  const dataEl = document.getElementById('testimonials-json-data') || root.querySelector('[data-testimonials-data]')
-  let testimonials = []
-  try {
-    testimonials = JSON.parse(dataEl?.textContent || '[]')
-  } catch {
-    testimonials = []
-  }
-  if (!testimonials.length) return
+  const progressBar = document.querySelector('[data-testimonials-progress]')
 
-  const card = root.querySelector('[data-testimonial-card]')
-  const starsEl = root.querySelector('[data-testimonial-stars]')
-  const textEl = root.querySelector('[data-testimonial-text]')
-  const avatarEl = root.querySelector('[data-testimonial-avatar]')
-  const nameEl = root.querySelector('[data-testimonial-name]')
-  const roleEl = root.querySelector('[data-testimonial-role]')
-  const dots = root.querySelectorAll('[data-testimonial-index]')
-  const prevBtn = document.getElementById('testimonial-prev')
-  const nextBtn = document.getElementById('testimonial-next')
-
-  let active = 0
-  let timer = null
-  const duration = 4000
-
-  const render = (index, animate = true) => {
-    const t = testimonials[index]
-    if (!t) return
-
-    const updateContent = () => {
-      if (starsEl) {
-        let starsHtml = ''
-        for (let s = 0; s < (t.stars || 5); s++) {
-          starsHtml += '<i class="fa-solid fa-star"></i>'
-        }
-        starsEl.innerHTML = starsHtml
-      }
-      if (textEl) {
-        textEl.textContent = `"${t.text}"`
-      }
-      if (avatarEl) {
-        if (t.avatar) {
-          avatarEl.innerHTML = `<img src="${t.avatar}" alt="${t.author}" class="testimonial-avatar-img" loading="lazy">`
-        } else {
-          avatarEl.textContent = t.author ? t.author[0] : 'U'
-        }
-      }
-      if (nameEl) nameEl.textContent = t.author
-      if (roleEl) roleEl.textContent = t.role
-
-      dots.forEach((d, i) => d.classList.toggle('testimonial-dot--active', i === index))
-    }
-
-    if (animate && card && typeof gsap !== 'undefined') {
-      gsap.to(card, {
-        opacity: 0.3,
-        y: 8,
-        duration: 0.18,
-        ease: 'power2.in',
-        onComplete: () => {
-          updateContent()
-          gsap.to(card, {
-            opacity: 1,
-            y: 0,
-            duration: 0.35,
-            ease: 'power2.out',
-          })
-        },
-      })
-    } else {
-      updateContent()
-    }
+  // Di mobile, kartu bisa digeser langsung (native swipe) lewat CSS.
+  if (window.innerWidth <= 768) {
+    if (progressBar) progressBar.style.display = 'none'
+    return
   }
 
-  const stopAutoRotate = () => {
-    if (timer) {
-      clearInterval(timer)
-      timer = null
-    }
-  }
+  const getTotalWidth = () => Math.max(track.scrollWidth - container.clientWidth, 0)
 
-  const startAutoRotate = () => {
-    stopAutoRotate()
-
-    timer = setInterval(() => {
-      active = (active + 1) % testimonials.length
-      render(active, true)
-    }, duration)
-  }
-
-  const goTo = (index) => {
-    active = (index + testimonials.length) % testimonials.length
-    render(active, true)
-    startAutoRotate()
-  }
-
-  dots.forEach((dot) => {
-    dot.addEventListener('click', () => {
-      const idx = parseInt(dot.dataset.testimonialIndex, 10)
-      goTo(idx)
-    })
+  gsap.to(track, {
+    x: () => -getTotalWidth(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: container,
+      start: 'center center',
+      end: () => `+=${getTotalWidth()}`,
+      scrub: 1,
+      pin: true,
+      pinSpacing: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
   })
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      goTo(active - 1)
-    })
+  if (progressBar) {
+    gsap.fromTo(
+      progressBar,
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: container,
+          start: 'center center',
+          end: () => `+=${getTotalWidth()}`,
+          scrub: 1,
+        },
+      }
+    )
   }
 
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      goTo(active + 1)
-    })
-  }
-
-  if (card) {
-    card.addEventListener('mouseenter', stopAutoRotate)
-    card.addEventListener('mouseleave', startAutoRotate)
-    card.addEventListener('touchstart', stopAutoRotate, { passive: true })
-    card.addEventListener('touchend', startAutoRotate, { passive: true })
-  }
-
-  render(0, false)
-  startAutoRotate()
+  setTimeout(() => ScrollTrigger.refresh(), 800)
 }
 
 /* ============================================
