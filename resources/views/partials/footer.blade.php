@@ -1,5 +1,10 @@
 {{-- Footer links (port Footer.tsx) --}}
 <footer class="footer">
+    <div class="footer-wave" aria-hidden="true">
+        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,64 C180,125 360,5 540,64 C720,123 900,5 1080,64 C1260,123 1350,35 1440,64 L1440,120 L0,120 Z"></path>
+        </svg>
+    </div>
     <div class="container">
         <div class="footer-grid">
             <div>
@@ -13,8 +18,6 @@
                     <a href="{{ route('about') }}">Tentang Kami</a>
                     <a href="{{ route('why-us') }}">Kenapa Kami</a>
                     <a href="{{ route('home') }}#howto" data-scroll-to="howto">Cara Pesan</a>
-                    <a href="{{ route('home') }}#products" data-scroll-to="products">Produk</a>
-                    <a href="{{ route('home') }}#contact" data-scroll-to="contact">Kontak</a>
                 </div>
             </div>
             <div>
