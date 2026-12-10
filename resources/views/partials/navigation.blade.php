@@ -6,6 +6,8 @@
 <nav class="navbar" id="navbar">
     <div class="container navbar__inner">
         <a href="{{ route('home') }}#hero" class="navbar-brand" data-scroll-to="hero">
+            <img src="{{ asset('favicon.svg') }}" alt="{{ config('dcemilinyuk.brand') }} logo"
+                 class="navbar-brand__logo" width="32" height="32">
             <span>{{ config('dcemilinyuk.brand') }}</span>
         </a>
 

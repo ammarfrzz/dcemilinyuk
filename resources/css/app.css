@@ -468,6 +468,14 @@ em {
   gap: 8px;
 }
 
+.navbar-brand__logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: block;
+  flex-shrink: 0;
+}
+
 .navbar-brand span {
   color: var(--color-accent);
 }
