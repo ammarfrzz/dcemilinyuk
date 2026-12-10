@@ -2144,7 +2144,7 @@ em {
 .about-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(2rem, 4vw, 5rem);
+  gap: clamp(3rem, 6vw, 6.5rem);
   align-items: center;
 }
 
@@ -2165,6 +2165,8 @@ em {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  position: relative;
+  top: -1rem;
 }
 
 .about-title {
@@ -3243,6 +3245,10 @@ em {
   overflow: hidden;
 }
 
+.gallery__title {
+  white-space: nowrap;
+}
+
 .gallery__title em {
   color: var(--color-accent);
 }
@@ -3823,7 +3829,7 @@ em {
 
   .about-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
+    gap: 2.5rem;
   }
 
   .about-image {
@@ -3976,10 +3982,12 @@ em {
 .subpage-bar {
   width: 100%;
   padding-top: calc(64px + 1.25rem);
-  padding-bottom: 1.25rem;
-  background: #ffffff;
-  border-bottom: 1px solid rgba(26, 41, 66, 0.08);
-  box-shadow: 0 2px 12px rgba(26, 41, 66, 0.04);
+  padding-bottom: 0.75rem;
+  background: var(--color-bg);
+}
+
+.subpage-bar--warm {
+  background: var(--color-bg-warm);
 }
 
 .subpage-bar__inner {
@@ -3988,6 +3996,11 @@ em {
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
+}
+
+/* Rapatkan jarak bar dengan konten section di bawahnya */
+.subpage-bar + .section {
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
 }
 
 .subpage-back-btn {

@@ -6,7 +6,9 @@
                 <h2 class="heading-lg">Kenapa Pilih <em>Kami?</em></h2>
                 <p class="text-body peel__desc">
                     Kami berkomitmen menyajikan cemilan dan minuman terbaik dari pedagang kecil lokal.
-                    Kualitas terjamin, harga terjangkau, dan pelayanan ramah.
+                    Kualitas terjamin, harga terjangkau, dan pelayanan ramah. Setiap produk dipilih
+                    dengan teliti, mulai dari rasa, kebersihan, hingga cara pengemasannya. Kami juga
+                    ingin pedagang lokal terus tumbuh dan dikenal lebih luas lewat setiap pesananmu.
                 </p>
                 <div class="peel__features">
                     <div class="peel__feature">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    @include('partials.subpage-bar')
+    @include('partials.subpage-bar', ['variant' => 'warm'])
 
     @include('partials.gallery')
 

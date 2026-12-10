@@ -3,11 +3,10 @@
     <div class="container">
         <div class="gallery__header">
             <div class="gallery__title heading-lg" data-text-reveal>
-                <span class="text-line">Galeri</span>
-                <span class="text-line"><em>Kami</em></span>
+                <span class="text-line">Galeri <em>Kami</em></span>
             </div>
             <p class="text-body gallery__subtitle">
-                Lihat langsung kelezatan cemilan dan minuman kami.
+                Lihat langsung kelezatan cemilan dan minuman favorit kami di galeri DcemilinYuk.
             </p>
         </div>
 
