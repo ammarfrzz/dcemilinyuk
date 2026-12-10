@@ -51,14 +51,10 @@
     <div class="container">
         <div class="section-header text-center">
             <div data-text-reveal>
-                <div class="section-label">
-                    <i class="fa-solid fa-heart me-1"></i> Ulasan Cemilers
-                </div>
-                <h2 class="heading-lg">
-                    <span class="text-line">Apa Kata</span>
-                    <span class="text-line"><em>Mereka?</em></span>
+                <h2 class="heading-lg testimonials-heading">
+                    <span class="text-line">Apa Kata <em>Mereka?</em></span>
                 </h2>
-                <p class="text-body" style="max-width: 520px; margin: 0 auto;">
+                <p class="text-body testimonials-intro">
                     Scroll ke bawah untuk menjelajahi cerita jujur dan pengalaman seru dari
                     temen-temen yang udah nyobain enaknya cemilan DcemilinYuk.
                 </p>

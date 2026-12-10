@@ -17,7 +17,7 @@
                 @if ($fullCatalog)
                     Jelajahi seluruh menu cemilan dan minuman favoritmu, lalu pesan dan bayar langsung di website!
                 @else
-                    Enam menu pilihan untuk kamu cicipi dulu. Lihat katalog lengkap untuk semua menu kami.
+                    Rasakan nikmat dari produk kami, lalu buka katalog lengkap untuk lihat semua menunya.
                 @endif
             </p>
         </div>
@@ -44,10 +44,6 @@
                         <p class="product-card__desc text-body">{{ $product->description }}</p>
                         <div class="product-card__footer">
                             <div class="product-card__price">{{ $product->formatted_price }}</div>
-                            <div class="product-card__meta">
-                                <span class="product-card__rating">★ {{ $product->rating }}</span>
-                                <span class="product-card__sold">{{ $product->sold }} terjual</span>
-                            </div>
                         </div>
                         <button type="button"
                                 class="btn-primary product-card__btn js-open-order-modal"
@@ -67,7 +63,6 @@
 
         @unless ($fullCatalog)
             <div class="products-more">
-                <p class="products-more__hint">Masih banyak menu lain yang siap menemani harimu.</p>
                 <a href="{{ route('menu') }}" class="btn-primary products-more__btn">
                     <span>Lihat Semua Menu</span>
                     <i class="fa-solid fa-arrow-right"></i>

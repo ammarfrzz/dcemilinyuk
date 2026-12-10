@@ -185,6 +185,19 @@ em {
   margin-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 
+.section-header .text-body {
+  margin-top: 1rem;
+  max-width: 52ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Deskripsi katalog produk tampil satu baris */
+.products-section .section-header .text-body {
+  max-width: none;
+  white-space: nowrap;
+}
+
 .section-subtitle {
   margin-bottom: 0.5rem;
 }
@@ -2569,6 +2582,20 @@ em {
 .testimonials-section .heading-lg,
 .testimonials-section .heading-md {
   color: #ffffff;
+}
+
+/* Dorong seluruh konten testimoni sedikit ke bawah */
+.testimonials-section {
+  padding-top: clamp(5.5rem, 10vw, 9rem);
+}
+
+.testimonials-heading {
+  white-space: nowrap;
+}
+
+.testimonials-section .testimonials-intro {
+  max-width: 520px;
+  margin: 1.25rem auto 0;
 }
 
 .testimonials-section .text-body {
