@@ -32,6 +32,7 @@
         </main>
 
         @include('partials.order-modal')
+        @include('partials.cart-drawer')
     </div>
 </body>
 </html>

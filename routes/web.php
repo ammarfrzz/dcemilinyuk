@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminProductController;
 use App\Http\Controllers\Admin\AdminSettingController;
 use App\Http\Controllers\Admin\AdminStockController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
@@ -19,10 +20,19 @@ Route::get('/kenapa-kami', [HomeController::class, 'whyUs'])->name('why-us');
 Route::get('/galeri', [HomeController::class, 'gallery'])->name('gallery');
 Route::get('/menu', [HomeController::class, 'menu'])->name('menu');
 
+// Keranjang Belanja (session)
+Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
+Route::get('/keranjang/data', [CartController::class, 'data'])->name('cart.data');
+Route::post('/keranjang/tambah', [CartController::class, 'add'])->name('cart.add');
+Route::put('/keranjang/update', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/keranjang/hapus', [CartController::class, 'remove'])->name('cart.remove');
+
 // Checkout & Multi-Step Payment Flow
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+Route::post('/checkout/keranjang', [CheckoutController::class, 'storeCart'])->name('checkout.cart');
 Route::get('/pembayaran/{order_number}', [CheckoutController::class, 'payment'])->name('checkout.payment');
 Route::put('/pembayaran/{order_number}', [CheckoutController::class, 'update'])->name('checkout.update');
+Route::put('/pembayaran/{order_number}/item/{product}', [CheckoutController::class, 'updateItem'])->name('checkout.item.update');
 Route::post('/pembayaran/{order_number}/konfirmasi', [CheckoutController::class, 'confirm'])->name('checkout.confirm');
 Route::get('/pesanan-berhasil/{order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
 

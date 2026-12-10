@@ -15,6 +15,7 @@ import {
   initGalleryReveal,
 } from './scroll-reveal'
 import { initOrderModal } from './order-modal'
+import { initCart } from './cart'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -705,3 +706,4 @@ initTestimonials()
 initCTA()
 initProductFilter()
 initOrderModal(lenis)
+initCart(lenis)

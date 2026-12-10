@@ -5,20 +5,28 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Order extends Model
 {
     use HasFactory;
 
     public const STATUS_AWAITING_PAYMENT = 'Menunggu Pembayaran';
+
     public const STATUS_PROCESSING = 'Diproses';
+
     public const STATUS_SHIPPED = 'Dikirim';
+
     public const STATUS_COMPLETED = 'Selesai';
+
     public const STATUS_CANCELLED = 'Dibatalkan';
 
     public const PAYMENT_STATUS_PENDING = 'pending';
+
     public const PAYMENT_STATUS_PENDING_VERIFICATION = 'pending_verification';
+
     public const PAYMENT_STATUS_COD_PENDING = 'cod_pending';
+
     public const PAYMENT_STATUS_PAID = 'paid';
 
     public const STATUSES = [
@@ -66,6 +74,20 @@ class Order extends Model
         return $this->belongsTo(Product::class);
     }
 
+    /** Daftar menu dalam pesanan ini (satu baris per produk). */
+    public function items(): HasMany
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    /** True kalau pesanan punya rincian item tersimpan. */
+    public function hasItems(): bool
+    {
+        return $this->relationLoaded('items')
+            ? $this->items->isNotEmpty()
+            : $this->items()->exists();
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'customer_email', 'email');
@@ -88,28 +110,50 @@ class Order extends Model
 
     public function getSubtotalAttribute(): int
     {
+        // Pesanan baru menyimpan rincian per menu di order_items.
+        // Pesanan lama (sebelum fitur keranjang) fallback ke kolom produk tunggal.
+        if ($this->relationLoaded('items') && $this->items->isNotEmpty()) {
+            return $this->items->sum(fn (OrderItem $item) => $item->subtotal);
+        }
+
         return $this->unit_price * $this->items_count;
+    }
+
+    /**
+     * Ringkasan nama menu untuk tabel admin, mis. "Risol Mayo + 2 lainnya".
+     */
+    public function getProductSummaryAttribute(): string
+    {
+        if ($this->relationLoaded('items') && $this->items->isNotEmpty()) {
+            $names = $this->items->pluck('product_name');
+
+            return $names->count() > 1
+                ? $names->first().' +'.($names->count() - 1).' lainnya'
+                : (string) $names->first();
+        }
+
+        return (string) $this->product_name;
     }
 
     public function getFormattedSubtotalAttribute(): string
     {
-        return 'Rp ' . number_format($this->subtotal, 0, ',', '.');
+        return 'Rp '.number_format($this->subtotal, 0, ',', '.');
     }
 
     public function getFormattedTotalAttribute(): string
     {
-        return 'Rp ' . number_format($this->total_amount, 0, ',', '.');
+        return 'Rp '.number_format($this->total_amount, 0, ',', '.');
     }
 
     public function getFormattedUnitPriceAttribute(): string
     {
-        return 'Rp ' . number_format($this->unit_price, 0, ',', '.');
+        return 'Rp '.number_format($this->unit_price, 0, ',', '.');
     }
 
     public function getFormattedShippingFeeAttribute(): string
     {
         return $this->shipping_fee > 0
-            ? 'Rp ' . number_format($this->shipping_fee, 0, ',', '.')
+            ? 'Rp '.number_format($this->shipping_fee, 0, ',', '.')
             : 'Gratis';
     }
 
@@ -145,6 +189,6 @@ class Order extends Model
 
     public function getFormattedServiceFeeAttribute(): string
     {
-        return 'Rp ' . number_format($this->service_fee, 0, ',', '.');
+        return 'Rp '.number_format($this->service_fee, 0, ',', '.');
     }
 }

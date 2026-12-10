@@ -257,33 +257,71 @@
                         <span class="order-number-pill">{{ $order->order_number }}</span>
                     </div>
 
-                    {{-- Item Pesanan dengan Pengatur Kuantitas Interaktif --}}
-                    <div class="order-item-detail">
-                        <div class="order-item-detail__img-wrap">
-                            @if ($order->product)
-                                <img src="{{ $order->product->image_url }}" alt="{{ $order->product_name }}" loading="lazy">
-                            @else
-                                <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&fm=webp&q=80" alt="{{ $order->product_name }}" loading="lazy">
-                            @endif
-                        </div>
-                        <div class="order-item-detail__info">
-                            <h4 class="order-item-detail__name">{{ $order->product_name }}</h4>
-                            <div class="order-item-detail__price">{{ $order->formatted_unit_price }} / porsi</div>
+                    {{-- Daftar Menu Pesanan dengan Pengatur Kuantitas Interaktif --}}
+                    <div class="order-item-detail-list">
+                        @forelse ($order->items as $item)
+                            <div class="order-item-detail">
+                                <div class="order-item-detail__img-wrap">
+                                    @if ($item->product)
+                                        <img src="{{ $item->product->image_url }}" alt="{{ $item->product_name }}" loading="lazy">
+                                    @else
+                                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&fm=webp&q=80" alt="{{ $item->product_name }}" loading="lazy">
+                                    @endif
+                                </div>
+                                <div class="order-item-detail__info">
+                                    <h4 class="order-item-detail__name">{{ $item->product_name }}</h4>
+                                    <div class="order-item-detail__price">{{ $item->formatted_unit_price }} / porsi</div>
 
-                            {{-- Kontrol Pengatur Kuantitas Interaktif --}}
-                            <div class="order-item-detail__stepper">
-                                <span class="stepper-label">Atur Jumlah:</span>
-                                <div class="stepper-controls">
-                                    <button type="button" class="stepper-btn" id="btnQtyMinus" aria-label="Kurangi">
-                                        <i class="fa-solid fa-minus"></i>
-                                    </button>
-                                    <input type="number" id="inputQty" value="{{ $order->items_count }}" min="1" max="99" class="stepper-input" readonly>
-                                    <button type="button" class="stepper-btn" id="btnQtyPlus" aria-label="Tambah">
-                                        <i class="fa-solid fa-plus"></i>
-                                    </button>
+                                    <div class="order-item-detail__stepper js-item-stepper"
+                                         data-update-url="{{ route('checkout.item.update', ['order_number' => $order->order_number, 'product' => $item->product_id]) }}"
+                                         data-mode="item"
+                                         data-stock="{{ $item->product?->stock ?? 99 }}">
+                                        <span class="stepper-label">Atur Jumlah:</span>
+                                        <div class="stepper-controls">
+                                            <button type="button" class="stepper-btn js-step-minus" aria-label="Kurangi">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                            <input type="number" value="{{ $item->quantity }}" min="1" max="99" class="stepper-input" readonly>
+                                            <button type="button" class="stepper-btn js-step-plus" aria-label="Tambah">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="order-item-detail__subtotal">{{ $item->formatted_subtotal }}</div>
+                            </div>
+                        @empty
+                            {{-- Fallback pesanan lama yang belum punya rincian item --}}
+                            <div class="order-item-detail">
+                                <div class="order-item-detail__img-wrap">
+                                    @if ($order->product)
+                                        <img src="{{ $order->product->image_url }}" alt="{{ $order->product_name }}" loading="lazy">
+                                    @else
+                                        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&fm=webp&q=80" alt="{{ $order->product_name }}" loading="lazy">
+                                    @endif
+                                </div>
+                                <div class="order-item-detail__info">
+                                    <h4 class="order-item-detail__name">{{ $order->product_name }}</h4>
+                                    <div class="order-item-detail__price">{{ $order->formatted_unit_price }} / porsi</div>
+
+                                    <div class="order-item-detail__stepper js-item-stepper"
+                                         data-update-url="{{ route('checkout.update', $order->order_number) }}"
+                                         data-mode="legacy"
+                                         data-stock="{{ $order->product?->stock ?? 99 }}">
+                                        <span class="stepper-label">Atur Jumlah:</span>
+                                        <div class="stepper-controls">
+                                            <button type="button" class="stepper-btn js-step-minus" aria-label="Kurangi">
+                                                <i class="fa-solid fa-minus"></i>
+                                            </button>
+                                            <input type="number" value="{{ $order->items_count }}" min="1" max="99" class="stepper-input" readonly>
+                                            <button type="button" class="stepper-btn js-step-plus" aria-label="Tambah">
+                                                <i class="fa-solid fa-plus"></i>
+                                            </button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        @endforelse
                     </div>
 
                     {{-- Ringkasan Biaya --}}
@@ -291,7 +329,7 @@
                         <div class="price-breakdown__row">
                             <span class="price-breakdown__label">Subtotal Produk (<span id="summaryQty">{{ $order->items_count }}</span>x)</span>
                             <span class="price-breakdown__val" id="summarySubtotal">
-                                Rp {{ number_format($order->unit_price * $order->items_count, 0, ',', '.') }}
+                                Rp {{ number_format($order->subtotal, 0, ',', '.') }}
                             </span>
                         </div>
                         <div class="price-breakdown__row">
@@ -344,7 +382,6 @@
 {{-- Script Interaktif Halaman Pembayaran --}}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const updateUrl = "{{ route('checkout.update', $order->order_number) }}";
     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
 
     // 1. Toggle Edit Alamat Pengiriman
@@ -452,59 +489,81 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 2600);
     }
 
-    // 4. Interaktif Pengatur Kuantitas Pesanan (+) dan (-)
-    const btnMinus = document.getElementById('btnQtyMinus');
-    const btnPlus = document.getElementById('btnQtyPlus');
-    const inputQty = document.getElementById('inputQty');
+    // 4. Interaktif Pengatur Kuantitas tiap menu (+/-)
     const summaryQty = document.getElementById('summaryQty');
     const summarySubtotal = document.getElementById('summarySubtotal');
     const summaryTotal = document.getElementById('summaryTotal');
     const codTotalText = document.getElementById('codTotalText');
 
-    function sendQtyUpdate(newQty) {
-        if (!csrfToken) return;
+    document.querySelectorAll('.js-item-stepper').forEach((stepper) => {
+        const minusBtn = stepper.querySelector('.js-step-minus');
+        const plusBtn = stepper.querySelector('.js-step-plus');
+        const input = stepper.querySelector('.stepper-input');
+        const stock = parseInt(stepper.dataset.stock || '99', 10);
+        const mode = stepper.dataset.mode;
+        const url = stepper.dataset.updateUrl;
 
-        fetch(updateUrl, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: JSON.stringify({ items_count: newQty })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                if (summaryQty) summaryQty.textContent = data.items_count;
-                if (summarySubtotal) summarySubtotal.textContent = data.subtotal;
-                if (summaryTotal) summaryTotal.textContent = data.total_amount;
-                if (codTotalText) codTotalText.textContent = data.total_amount;
-            }
-        })
-        .catch(err => console.error('Gagal memperbarui kuantitas:', err));
-    }
+        if (!minusBtn || !plusBtn || !input || !url) return;
 
-    if (btnMinus && btnPlus && inputQty) {
-        btnMinus.addEventListener('click', () => {
-            let current = parseInt(inputQty.value) || 1;
+        function sendQtyUpdate(newQty, prevQty) {
+            if (!csrfToken) return;
+
+            const payload = mode === 'legacy' ? { items_count: newQty } : { quantity: newQty };
+
+            fetch(url, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json().then(data => ({ ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (!ok || !data.success) {
+                    input.value = prevQty;
+                    showToast(data.message || 'Gagal memperbarui jumlah.');
+                    return;
+                }
+
+                if (summaryQty) summaryQty.textContent = data.summary_qty ?? data.items_count;
+                if (summarySubtotal) summarySubtotal.textContent = data.formatted_subtotal ?? data.subtotal;
+                if (summaryTotal) summaryTotal.textContent = data.formatted_total ?? data.total_amount;
+                if (codTotalText) codTotalText.textContent = data.formatted_total ?? data.total_amount;
+
+                const itemSubtotal = stepper.closest('.order-item-detail')?.querySelector('.order-item-detail__subtotal');
+                if (itemSubtotal && data.item_subtotal) itemSubtotal.textContent = data.item_subtotal;
+            })
+            .catch(err => {
+                input.value = prevQty;
+                console.error('Gagal memperbarui kuantitas:', err);
+            });
+        }
+
+        minusBtn.addEventListener('click', () => {
+            const current = parseInt(input.value) || 1;
             if (current > 1) {
-                current--;
-                inputQty.value = current;
-                sendQtyUpdate(current);
+                const next = current - 1;
+                input.value = next;
+                sendQtyUpdate(next, current);
             }
         });
 
-        btnPlus.addEventListener('click', () => {
-            let current = parseInt(inputQty.value) || 1;
+        plusBtn.addEventListener('click', () => {
+            const current = parseInt(input.value) || 1;
+            if (current >= stock) {
+                showToast(`Stok tersisa ${stock} porsi.`);
+                return;
+            }
             if (current < 99) {
-                current++;
-                inputQty.value = current;
-                sendQtyUpdate(current);
+                const next = current + 1;
+                input.value = next;
+                sendQtyUpdate(next, current);
             }
         });
-    }
+    });
 });
 </script>
 @endsection

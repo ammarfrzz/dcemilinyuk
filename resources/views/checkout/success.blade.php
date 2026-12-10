@@ -173,20 +173,37 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td class="col-product">
-                                    <strong class="receipt-product-name">{{ $order->product_name }}</strong>
-                                </td>
-                                <td class="col-qty text-center">
-                                    {{ $order->items_count }}x
-                                </td>
-                                <td class="col-price text-right">
-                                    {{ $order->formatted_unit_price }}
-                                </td>
-                                <td class="col-subtotal text-right">
-                                    <span class="subtotal-val">Rp {{ number_format($order->unit_price * $order->items_count, 0, ',', '.') }}</span>
-                                </td>
-                            </tr>
+                            @forelse ($order->items as $item)
+                                <tr>
+                                    <td class="col-product">
+                                        <strong class="receipt-product-name">{{ $item->product_name }}</strong>
+                                    </td>
+                                    <td class="col-qty text-center">
+                                        {{ $item->quantity }}x
+                                    </td>
+                                    <td class="col-price text-right">
+                                        {{ $item->formatted_unit_price }}
+                                    </td>
+                                    <td class="col-subtotal text-right">
+                                        <span class="subtotal-val">{{ $item->formatted_subtotal }}</span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td class="col-product">
+                                        <strong class="receipt-product-name">{{ $order->product_name }}</strong>
+                                    </td>
+                                    <td class="col-qty text-center">
+                                        {{ $order->items_count }}x
+                                    </td>
+                                    <td class="col-price text-right">
+                                        {{ $order->formatted_unit_price }}
+                                    </td>
+                                    <td class="col-subtotal text-right">
+                                        <span class="subtotal-val">Rp {{ number_format($order->unit_price * $order->items_count, 0, ',', '.') }}</span>
+                                    </td>
+                                </tr>
+                            @endforelse
                         </tbody>
                         <tfoot>
                             <tr>

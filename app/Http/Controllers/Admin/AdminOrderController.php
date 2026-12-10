@@ -11,7 +11,7 @@ class AdminOrderController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Order::with('product');
+        $query = Order::with(['product', 'items']);
 
         // Filter status
         if ($request->filled('status') && $request->status !== 'Semua') {
@@ -60,7 +60,7 @@ class AdminOrderController extends Controller
 
     public function show($id)
     {
-        $order = Order::with('product')->findOrFail($id);
+        $order = Order::with(['product', 'items.product'])->findOrFail($id);
 
         return view('admin.orders.show', compact('order'));
     }

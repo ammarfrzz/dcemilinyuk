@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
@@ -40,7 +39,7 @@ class AdminDashboardController extends Controller
             ->count('customer_email');
 
         $stats = [
-            'total_income' => 'Rp ' . number_format($totalIncome, 0, ',', '.'),
+            'total_income' => 'Rp '.number_format($totalIncome, 0, ',', '.'),
             'income_change' => self::percentageChange($lastMonthIncome, $totalIncome),
             'total_orders' => number_format($totalOrders, 0, ',', '.'),
             'orders_change' => self::percentageChange($lastMonthOrders, $totalOrders),
@@ -48,7 +47,7 @@ class AdminDashboardController extends Controller
             'visits_change' => self::percentageChange($lastMonthVisits, $totalVisits),
         ];
 
-        $recentOrders = Order::orderByDesc('order_date')->orderByDesc('id')->limit(5)->get();
+        $recentOrders = Order::with('items')->orderByDesc('order_date')->orderByDesc('id')->limit(5)->get();
 
         $summary = [
             'total_products' => Product::count(),
@@ -82,7 +81,7 @@ class AdminDashboardController extends Controller
 
         $change = ((int) $new - (int) $old) / (int) $old * 100;
 
-        return ($change >= 0 ? '+' : '') . number_format($change, 1) . '%';
+        return ($change >= 0 ? '+' : '').number_format($change, 1).'%';
     }
 
     /**

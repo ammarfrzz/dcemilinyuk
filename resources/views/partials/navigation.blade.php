@@ -2,6 +2,8 @@
 @php
     $isMoreActive = request()->routeIs('about', 'why-us', 'gallery');
 @endphp
+@inject('cartService', 'App\Support\Cart')
+@php $cartCount = $cartService->count(); @endphp
 
 <nav class="navbar" id="navbar">
     <div class="container navbar__inner">
@@ -64,6 +66,12 @@
         </div>
 
         <div class="nav-actions">
+            <button type="button" class="nav-cart-btn js-open-cart" aria-label="Buka keranjang belanja">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <span class="nav-cart-btn__label">Keranjang</span>
+                <span class="nav-cart-btn__badge js-cart-count {{ $cartCount > 0 ? '' : 'is-empty' }}">{{ $cartCount }}</span>
+            </button>
+
             <div class="mobile-toggle" id="mobile-toggle" role="button" aria-label="Menu">
                 <span></span><span></span><span></span>
             </div>

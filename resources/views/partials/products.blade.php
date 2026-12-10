@@ -45,17 +45,27 @@
                         <div class="product-card__footer">
                             <div class="product-card__price">{{ $product->formatted_price }}</div>
                         </div>
-                        <button type="button"
-                                class="btn-primary product-card__btn js-open-order-modal"
-                                data-id="{{ $product->id }}"
-                                data-name="{{ $product->name }}"
-                                data-price="{{ $product->price }}"
-                                data-formatted-price="{{ $product->formatted_price }}"
-                                data-image="{{ $product->image_url }}"
-                                data-category="{{ $product->display_category }}">
-                            <span>Pesan Sekarang</span>
-                            <i class="fa-solid fa-cart-shopping"></i>
-                        </button>
+                        <div class="product-card__actions">
+                            <button type="button"
+                                    class="product-card__cart-btn js-add-to-cart"
+                                    data-id="{{ $product->id }}"
+                                    aria-label="Tambah {{ $product->name }} ke keranjang"
+                                    title="Tambah ke keranjang"
+                                    @if ($product->stock <= 0) disabled @endif>
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </button>
+                            <button type="button"
+                                    class="btn-primary product-card__btn js-open-order-modal"
+                                    data-id="{{ $product->id }}"
+                                    data-name="{{ $product->name }}"
+                                    data-price="{{ $product->price }}"
+                                    data-formatted-price="{{ $product->formatted_price }}"
+                                    data-image="{{ $product->image_url }}"
+                                    data-category="{{ $product->display_category }}">
+                                <span>Pesan Sekarang</span>
+                                <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             @endforeach

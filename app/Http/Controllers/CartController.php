@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use App\Support\Cart;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use InvalidArgumentException;
+
+class CartController extends Controller
+{
+    public function __construct(private readonly Cart $cart) {}
+
+    /**
+     * Halaman keranjang + formulir data pemesan sebelum checkout.
+     */
+    public function index()
+    {
+        $items = $this->cart->items();
+
+        return view('cart.index', [
+            'items' => $items,
+            'subtotal' => array_sum(array_column($items, 'subtotal')),
+            'totalQuantity' => array_sum(array_column($items, 'quantity')),
+        ]);
+    }
+
+    /**
+     * Data keranjang (JSON) untuk drawer di frontend.
+     */
+    public function data(): JsonResponse
+    {
+        return response()->json($this->cart->toArray());
+    }
+
+    public function add(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'quantity' => ['nullable', 'integer', 'min:1', 'max:99'],
+        ], [
+            'product_id.required' => 'Produk wajib dipilih.',
+            'product_id.exists' => 'Produk yang dipilih tidak ditemukan.',
+            'quantity.min' => 'Jumlah minimal 1 item.',
+            'quantity.max' => 'Jumlah maksimal 99 item.',
+        ]);
+
+        try {
+            $this->cart->add(
+                Product::findOrFail($validated['product_id']),
+                (int) ($validated['quantity'] ?? 1)
+            );
+        } catch (InvalidArgumentException $e) {
+            return $this->errorResponse($e->getMessage());
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Menu berhasil ditambahkan ke keranjang.',
+            'cart' => $this->cart->toArray(),
+        ]);
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'quantity' => ['required', 'integer', 'min:0', 'max:99'],
+        ]);
+
+        try {
+            $this->cart->update(
+                Product::findOrFail($validated['product_id']),
+                (int) $validated['quantity']
+            );
+        } catch (InvalidArgumentException $e) {
+            return $this->errorResponse($e->getMessage());
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Jumlah pesanan diperbarui.',
+            'cart' => $this->cart->toArray(),
+        ]);
+    }
+
+    public function remove(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer'],
+        ]);
+
+        $this->cart->remove((int) $validated['product_id']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Menu dihapus dari keranjang.',
+            'cart' => $this->cart->toArray(),
+        ]);
+    }
+
+    private function errorResponse(string $message): JsonResponse
+    {
+        return response()->json([
+            'success' => false,
+            'message' => $message,
+            'cart' => $this->cart->toArray(),
+        ], 422);
+    }
+}

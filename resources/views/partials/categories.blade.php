@@ -55,6 +55,15 @@
 
                                 <div class="cat-best__actions">
                                     <button type="button"
+                                            class="btn-add-cart-sm btn-add-cart-sm--icon js-add-to-cart"
+                                            data-id="{{ $bestSeller->id }}"
+                                            aria-label="Tambah {{ $bestSeller->name }} ke keranjang"
+                                            title="Tambah ke keranjang"
+                                            @if ($bestSeller->stock <= 0) disabled @endif>
+                                        <i class="fa-solid fa-cart-plus"></i>
+                                    </button>
+
+                                    <button type="button"
                                             class="btn-primary btn-primary--sm js-open-order-modal"
                                             data-id="{{ $bestSeller->id }}"
                                             data-name="{{ $bestSeller->name }}"

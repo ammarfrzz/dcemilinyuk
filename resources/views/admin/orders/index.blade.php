@@ -62,7 +62,7 @@
                             </td>
                             <td>{{ $order->order_date }}</td>
                             <td>{{ $order->items_count }}</td>
-                            <td>{{ $order->product_name }}</td>
+                            <td>{{ $order->product_summary }}</td>
                             <td class="price-text">{{ $order->formatted_total }}</td>
                             <td>
                                 <button type="button" 
