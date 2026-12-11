@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
-use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -60,8 +59,9 @@ class OrderService
         }
 
         $subtotal = $product->price * $itemsCount;
-        $shippingFee = $this->calculateShippingFee($subtotal);
-        $serviceFee = Setting::int('service_fee', 1000);
+        // Ongkos kirim & biaya layanan digratiskan.
+        $shippingFee = 0;
+        $serviceFee = 0;
         $totalAmount = $subtotal + $shippingFee + $serviceFee;
 
         return DB::transaction(function () use ($data, $product, $itemsCount, $shippingFee, $serviceFee, $totalAmount) {
@@ -132,8 +132,9 @@ class OrderService
         }
 
         $firstProduct = $items[0]['product'];
-        $shippingFee = $this->calculateShippingFee($subtotal);
-        $serviceFee = Setting::int('service_fee', 1000);
+        // Ongkos kirim & biaya layanan digratiskan.
+        $shippingFee = 0;
+        $serviceFee = 0;
 
         return DB::transaction(function () use ($data, $items, $subtotal, $totalQuantity, $firstProduct, $shippingFee, $serviceFee) {
             $summary = count($items) > 1
@@ -208,17 +209,11 @@ class OrderService
     }
 
     /**
-     * Hitung ongkir. Gratis ongkir bila total belanja melewati ambang batas.
+     * Hitung ongkir. Saat ini ongkos kirim digratiskan.
      */
     public function calculateShippingFee(int $subtotal): int
     {
-        $freeThreshold = Setting::int('free_shipping_threshold', 0);
-
-        if ($freeThreshold > 0 && $subtotal >= $freeThreshold) {
-            return 0;
-        }
-
-        return Setting::int('shipping_fee', 10000);
+        return 0;
     }
 
     /**
@@ -263,6 +258,46 @@ class OrderService
         ]);
 
         $product->increment('sold', $quantity);
+    }
+
+    /**
+     * Kembalikan stok produk saat pesanan dibatalkan.
+     */
+    public function restoreStock(Order $order): void
+    {
+        $items = $order->items()->get();
+
+        if ($items->isEmpty()) {
+            $product = $order->product;
+
+            if ($product) {
+                $this->increaseProductStock($product, $order->items_count);
+            }
+
+            return;
+        }
+
+        foreach ($items as $item) {
+            if (! $item->product_id) {
+                continue;
+            }
+
+            $product = Product::find($item->product_id);
+
+            if ($product) {
+                $this->increaseProductStock($product, $item->quantity);
+            }
+        }
+    }
+
+    private function increaseProductStock(Product $product, int $quantity): void
+    {
+        $product->update([
+            'stock' => $product->stock + $quantity,
+            'available' => true,
+        ]);
+
+        $product->decrement('sold', min($quantity, $product->sold));
     }
 
     /**

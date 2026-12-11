@@ -1383,6 +1383,26 @@ textarea.form-control {
   line-height: 1.5;
 }
 
+.payment-warning-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  background: #FEF3C7;
+  border: 1px solid #FDE68A;
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  margin: 0.35rem 0 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #92400E;
+}
+
+.payment-warning-note i {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
 /* Printable Receipt Box */
 .receipt-box {
   background: #ffffff;
@@ -1441,6 +1461,13 @@ textarea.form-control {
 .meta-val {
   color: #1E293B;
   font-weight: 500;
+}
+
+.meta-val--sub {
+  margin-top: 0.2rem;
+  color: #64748B;
+  font-weight: 400;
+  font-size: 0.82rem;
 }
 
 .receipt-table-wrap {
@@ -1592,7 +1619,7 @@ textarea.form-control {
 .success-actions {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 1rem;
   flex-wrap: wrap;
 }
@@ -1639,6 +1666,80 @@ textarea.form-control {
   background: #F1F5F9;
   border-color: #94A3B8;
   color: #0F172A;
+}
+
+.receipt-print-btn {
+  background: #F8FAFC;
+  color: #334155;
+  border: 1.5px solid #E2E8F0;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.receipt-print-btn:hover {
+  background: #F1F5F9;
+  border-color: #CBD5E1;
+  color: #0F172A;
+}
+
+.btn-complete-order {
+  border: none;
+  padding: 0.9rem 1.6rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  background: #25D366;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(37, 211, 102, 0.35);
+}
+
+.btn-complete-order:hover {
+  background: #1EB956;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(37, 211, 102, 0.45);
+}
+
+.btn-complete-order:disabled,
+.btn-complete-order:disabled:hover {
+  background: #CBD5E1;
+  color: #94A3B8;
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.confirm-receipt-check {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: #334155;
+  cursor: pointer;
+}
+
+.confirm-receipt-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.12rem;
+  accent-color: #059669;
+  flex-shrink: 0;
+  cursor: pointer;
 }
 
 /* --------------------------------------------------------------------------
@@ -1750,6 +1851,7 @@ textarea.form-control {
   .navbar,
   .footer,
   .success-actions,
+  .receipt-print-btn,
   .checkout-stepper,
   .payment-action-card,
   .order-success-card__badge,

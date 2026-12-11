@@ -25,7 +25,7 @@
     <div class="app">
         <div class="grain"></div>
         <div class="scroll-progress" id="scroll-progress"></div>
-        @unless (request()->routeIs('cart.index'))
+        @unless (request()->routeIs('cart.index') || request()->routeIs('checkout.success'))
             @include('partials.navigation')
         @endunless
 
@@ -37,5 +37,6 @@
             @include('partials.cart-drawer')
         @endunless
     </div>
+    @stack('scripts')
 </body>
 </html>

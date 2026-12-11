@@ -29,6 +29,8 @@ class Order extends Model
 
     public const PAYMENT_STATUS_PAID = 'paid';
 
+    public const PAYMENT_STATUS_CANCELLED = 'cancelled';
+
     public const STATUSES = [
         self::STATUS_AWAITING_PAYMENT,
         self::STATUS_PROCESSING,
@@ -189,6 +191,8 @@ class Order extends Model
 
     public function getFormattedServiceFeeAttribute(): string
     {
-        return 'Rp '.number_format($this->service_fee, 0, ',', '.');
+        return $this->service_fee > 0
+            ? 'Rp '.number_format($this->service_fee, 0, ',', '.')
+            : 'Gratis';
     }
 }

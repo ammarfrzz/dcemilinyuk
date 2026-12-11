@@ -275,27 +275,54 @@ class CheckoutController extends Controller
     {
         $order = Order::with(['product', 'items.product'])->where('order_number', $orderNumber)->firstOrFail();
 
+        return view('checkout.success', [
+            'order' => $order,
+            'whatsappUrl' => $this->whatsappConfirmationUrl($order),
+        ]);
+    }
+
+    /**
+     * Tandai pesanan selesai lalu kembalikan pembeli ke beranda.
+     * Konfirmasi WhatsApp dibuka di tab baru oleh halaman sukses.
+     */
+    public function complete(string $orderNumber)
+    {
+        $order = Order::where('order_number', $orderNumber)->firstOrFail();
+
+        if ($order->is_cancelled) {
+            return back()->with('error', 'Pesanan yang sudah dibatalkan tidak bisa diselesaikan.');
+        }
+
+        if ($order->status !== Order::STATUS_COMPLETED) {
+            $order->update(['status' => Order::STATUS_COMPLETED]);
+        }
+
+        return redirect()->route('home')->with('success', 'Pesanan telah selesai. Terima kasih!');
+    }
+
+    /**
+     * Tautan WhatsApp berisi ringkasan pesanan untuk konfirmasi pembeli.
+     */
+    private function whatsappConfirmationUrl(Order $order): string
+    {
         $brand = Setting::get('brand_name', config('dcemilinyuk.brand', "D'Cemilinyuk"));
-        $waNumber = Setting::get('wa_number', config('dcemilinyuk.wa_number', '6281234567890'));
+        $waNumber = Setting::get('wa_number', config('dcemilinyuk.wa_number', '6282184445857'));
 
         $itemLines = $order->items->isNotEmpty()
             ? $order->items->map(fn ($item) => "   - {$item->product_name} ({$item->quantity}x)")->implode("\n")
             : "   - {$order->product_name} ({$order->items_count}x)";
 
-        // Siapkan pesan template WhatsApp jika customer ingin chat admin
         $waMessage = "Halo Admin {$brand}!\n"
-            ."Saya ingin konfirmasi pesanan dengan detail:\n\n"
+            ."Saya sudah menyelesaikan pesanan dan melampirkan bukti pembayaran:\n\n"
             ."• No. Pesanan: *{$order->order_number}*\n"
             ."• Nama: {$order->customer_name}\n"
             ."• Produk:\n{$itemLines}\n"
             ."• Total: {$order->formatted_total}\n"
             ."• Metode Bayar: {$order->payment_method_label}\n"
             ."• Alamat: {$order->shipping_address}\n\n"
-            .'Mohon segera diproses ya, terima kasih!';
+            .'Terima kasih!';
 
-        $whatsappUrl = 'https://wa.me/'.$waNumber.'?text='.rawurlencode($waMessage);
-
-        return view('checkout.success', compact('order', 'whatsappUrl'));
+        return 'https://wa.me/'.$waNumber.'?text='.rawurlencode($waMessage);
     }
 
     /**

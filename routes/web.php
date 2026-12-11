@@ -38,6 +38,7 @@ Route::put('/pembayaran/{order_number}', [CheckoutController::class, 'update'])-
 Route::put('/pembayaran/{order_number}/item/{product}', [CheckoutController::class, 'updateItem'])->name('checkout.item.update');
 Route::post('/pembayaran/{order_number}/konfirmasi', [CheckoutController::class, 'confirm'])->name('checkout.confirm');
 Route::get('/pesanan-berhasil/{order_number}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::post('/pesanan-berhasil/{order_number}/selesai', [CheckoutController::class, 'complete'])->name('checkout.complete');
 
 // Admin Authentication
 Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('login');

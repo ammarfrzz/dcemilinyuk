@@ -1,52 +1,31 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="checkout-page checkout-page--success">
+<div class="checkout-page checkout-page--success checkout-page--no-navbar">
     <div class="container checkout-container checkout-container--narrow">
 
-        {{-- Tombol Navigasi Kembali ke Pembayaran / Ubah Pesanan --}}
-        <div class="checkout-top-bar">
-            <a href="{{ route('checkout.payment', $order->order_number) }}" class="btn-checkout-back">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>Kembali ke Metode Pembayaran</span>
-            </a>
-        </div>
+        @if (session('success'))
+            <div class="alert-success-banner">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>{{ session('success') }}</span>
+            </div>
+        @endif
 
-        {{-- Stepper Progress --}}
-        <div class="checkout-stepper">
-            <div class="step-item step-item--completed">
-                <div class="step-item__circle"><i class="fa-solid fa-check"></i></div>
-                <div class="step-item__text">
-                    <span class="step-num">Langkah 1</span>
-                    <span class="step-label">Data Diri & Alamat</span>
-                </div>
+        @if (session('error'))
+            <div class="alert-success-banner alert-error-banner">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>{{ session('error') }}</span>
             </div>
-            <div class="step-line step-line--completed"></div>
-            <div class="step-item step-item--completed">
-                <div class="step-item__circle"><i class="fa-solid fa-check"></i></div>
-                <div class="step-item__text">
-                    <span class="step-num">Langkah 2</span>
-                    <span class="step-label">Pembayaran</span>
-                </div>
-            </div>
-            <div class="step-line step-line--completed"></div>
-            <div class="step-item step-item--active">
-                <div class="step-item__circle"><i class="fa-solid fa-flag-checkered"></i></div>
-                <div class="step-item__text">
-                    <span class="step-num">Langkah 3</span>
-                    <span class="step-label">Selesai</span>
-                </div>
-            </div>
-        </div>
+        @endif
 
         {{-- Kartu Sukses Pesanan --}}
         <div class="order-success-card">
             <div class="order-success-card__badge">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
-            <h1 class="order-success-card__title">Pesanan Berhasil Dibuat!</h1>
+            <h1 class="order-success-card__title">Pesanan Berhasil Dicatat!</h1>
             <p class="order-success-card__desc">
-                Terima kasih atas pesananmu di <strong>{{ config('dcemilinyuk.brand') }}</strong>. Pesananmu telah tercatat dalam sistem dan segera kami siapkan.
+                Terima kasih atas pesananmu di <strong>{{ config('dcemilinyuk.brand') }}</strong>. Segera lunasi pembayaran dan pesananmu akan segera kami proses.
             </p>
 
             {{-- Info Pill Header --}}
@@ -84,8 +63,9 @@
                             <span>Bank BRI: <strong>034101002938531</strong> a.n. D'Cemilinyuk Official</span>
                         @endif
                     </div>
-                    <p class="action-card-subtext">
-                        Setelah melakukan transfer, silakan klik tombol WhatsApp di bawah untuk mengirimkan bukti transfer agar pesananmu langsung diproses.
+                    <p class="payment-warning-note">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>Jangan lupa untuk screenshoot bukti pembayaran dan mendownload nota transaksi.</span>
                     </p>
                 @elseif ($order->payment_method === 'qris')
                     <div class="action-card-header">
@@ -142,24 +122,26 @@
             <div class="receipt-box" id="printableReceipt">
                 <div class="receipt-header">
                     <h4>Rincian Nota Transaksi</h4>
-                    <span class="badge-status {{ $order->status_badge_class }}">{{ $order->status }}</span>
+                    <button type="button" class="receipt-print-btn" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Cetak Nota
+                    </button>
                 </div>
 
                 <div class="receipt-meta">
                     <div>
                         <span class="meta-label">Pemesan:</span>
                         <div class="meta-val"><strong>{{ $order->customer_name }}</strong> ({{ $order->customer_phone }})</div>
+                        @if ($order->customer_email)
+                            <div class="meta-val meta-val--sub">Email: {{ $order->customer_email }}</div>
+                        @endif
                     </div>
                     <div>
                         <span class="meta-label">Alamat Antar:</span>
                         <div class="meta-val">{{ $order->shipping_address }}</div>
+                        @if ($order->order_notes)
+                            <div class="meta-val meta-val--sub">Catatan: "{{ $order->order_notes }}"</div>
+                        @endif
                     </div>
-                    @if ($order->order_notes)
-                        <div>
-                            <span class="meta-label">Catatan:</span>
-                            <div class="meta-val">"{{ $order->order_notes }}"</div>
-                        </div>
-                    @endif
                 </div>
 
                 <div class="receipt-table-wrap">
@@ -212,7 +194,7 @@
                             </tr>
                             <tr>
                                 <td colspan="3" class="foot-label text-left">Biaya Layanan:</td>
-                                <td class="col-subtotal foot-val text-right">Rp {{ number_format($order->service_fee, 0, ',', '.') }}</td>
+                                <td class="col-subtotal foot-val text-right">{{ $order->formatted_service_fee }}</td>
                             </tr>
                             <tr class="total-row">
                                 <td colspan="3" class="foot-label text-left"><strong>Total Pembayaran:</strong></td>
@@ -223,24 +205,55 @@
                 </div>
             </div>
 
-            {{-- Tombol Aksi --}}
-            <div class="success-actions">
-                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="btn-wa-confirm">
-                    <i class="fa-brands fa-whatsapp"></i>
-                    <span>Kirim Konfirmasi ke WhatsApp</span>
-                </a>
+            {{-- Tombol Aksi Pesanan --}}
+            @unless ($order->is_cancelled || $order->status === \App\Models\Order::STATUS_COMPLETED)
+                {{-- Pernyataan konfirmasi bukti pembayaran --}}
+                <label class="confirm-receipt-check" for="confirmReceiptCheck">
+                    <input type="checkbox" id="confirmReceiptCheck">
+                    <span>Saya telah screenshoot bukti pembayaran dan mendownload nota transaksi.</span>
+                </label>
 
-                <button type="button" class="btn-secondary" onclick="window.print()">
-                    <i class="fa-solid fa-print"></i> Cetak / Simpan Nota
-                </button>
-
-                <a href="{{ route('home') }}" class="btn-outline-home">
-                    <i class="fa-solid fa-house"></i> Kembali ke Beranda
-                </a>
-            </div>
+                <div class="success-actions">
+                    <form action="{{ route('checkout.complete', $order->order_number) }}" method="POST" id="completeOrderForm"
+                          data-whatsapp-url="{{ $whatsappUrl }}">
+                        @csrf
+                        <button type="submit" class="btn-complete-order" id="completeOrderBtn" disabled>
+                            <i class="fa-brands fa-whatsapp"></i> Konfirmasi Kembali ke WhatsApp &amp; Pesanan Selesai
+                        </button>
+                    </form>
+                </div>
+            @endunless
 
         </div>
 
     </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkbox = document.getElementById('confirmReceiptCheck');
+        const button = document.getElementById('completeOrderBtn');
+
+        if (!checkbox || !button) {
+            return;
+        }
+
+        checkbox.addEventListener('change', function () {
+            button.disabled = !checkbox.checked;
+        });
+
+        document.getElementById('completeOrderForm').addEventListener('submit', function (event) {
+            if (!checkbox.checked) {
+                event.preventDefault();
+                return;
+            }
+
+            // Buka konfirmasi WhatsApp di tab baru, lalu biarkan form
+            // diproses sehingga tab ini kembali ke beranda.
+            window.open(this.dataset.whatsappUrl, '_blank', 'noopener');
+        });
+    });
+</script>
+@endpush
 @endsection
