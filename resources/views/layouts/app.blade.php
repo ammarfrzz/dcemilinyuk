@@ -25,7 +25,9 @@
     <div class="app">
         <div class="grain"></div>
         <div class="scroll-progress" id="scroll-progress"></div>
-        @include('partials.navigation')
+        @unless (request()->routeIs('cart.index'))
+            @include('partials.navigation')
+        @endunless
 
         <main class="main {{ !request()->routeIs('home') ? 'main--visible' : '' }}" id="main">
             @yield('content')

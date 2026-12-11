@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Setting;
 use App\Support\Cart;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,39 @@ class CartController extends Controller
             'items' => $items,
             'subtotal' => array_sum(array_column($items, 'subtotal')),
             'totalQuantity' => array_sum(array_column($items, 'quantity')),
+            'bankAccounts' => $this->bankAccounts(),
         ]);
+    }
+
+    /**
+     * Rekening resmi untuk opsi transfer bank, diambil dari settings.
+     *
+     * @return array<string, array<string, string>>
+     */
+    private function bankAccounts(): array
+    {
+        $accounts = [];
+        $banks = [
+            'bca' => 'BCA (Bank Central Asia)',
+            'mandiri' => 'Bank Mandiri',
+            'bri' => 'Bank BRI',
+        ];
+
+        foreach ($banks as $key => $name) {
+            $number = Setting::get("bank_{$key}_number");
+
+            if (empty($number)) {
+                continue;
+            }
+
+            $accounts[$key] = [
+                'name' => $name,
+                'account_number' => $number,
+                'account_holder' => Setting::get("bank_{$key}_holder", config('dcemilinyuk.brand', "D'Cemilinyuk Official")),
+            ];
+        }
+
+        return $accounts;
     }
 
     /**

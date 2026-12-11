@@ -55,17 +55,25 @@ class CheckoutController extends Controller
      */
     public function storeCart(Request $request, Cart $cart)
     {
+        $availableMethods = array_filter(
+            OrderService::PAYMENT_METHODS,
+            fn (string $method) => $method !== 'cod' || Setting::bool('cod_enabled', true)
+        );
+
         $validated = $request->validate([
             'customer_name' => 'required|string|max:100',
             'customer_phone' => 'required|string|max:25',
             'customer_email' => 'nullable|email|max:150',
             'shipping_address' => 'required|string|max:500',
             'order_notes' => 'nullable|string|max:500',
+            'payment_method' => ['required', 'in:'.implode(',', $availableMethods)],
         ], [
             'customer_name.required' => 'Nama lengkap wajib diisi.',
             'customer_phone.required' => 'Nomor WhatsApp / HP wajib diisi.',
             'customer_email.email' => 'Format email tidak valid.',
             'shipping_address.required' => 'Alamat pengiriman wajib diisi.',
+            'payment_method.required' => 'Silakan pilih metode pembayaran.',
+            'payment_method.in' => 'Metode pembayaran tidak valid atau sedang dinonaktifkan.',
         ]);
 
         $items = $cart->items();
@@ -80,10 +88,22 @@ class CheckoutController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
+        // Metode pembayaran sudah dipilih di halaman data pemesan, jadi pesanan
+        // langsung disiapkan dan stok dikurangi tanpa langkah konfirmasi terpisah.
+        $isCod = $validated['payment_method'] === 'cod';
+
+        $order->update([
+            'payment_method' => $validated['payment_method'],
+            'payment_status' => $isCod ? OrderService::PAYMENT_STATUS_COD_PENDING : OrderService::PAYMENT_STATUS_PENDING_VERIFICATION,
+            'status' => OrderService::STATUS_PROCESSING,
+        ]);
+
+        $this->orderService->reduceStock($order);
+
         $cart->clear();
 
-        return redirect()->route('checkout.payment', ['order_number' => $order->order_number])
-            ->with('success', 'Pesanan dari keranjang berhasil dibuat! Silakan pilih metode pembayaran.');
+        return redirect()->route('checkout.success', ['order_number' => $order->order_number])
+            ->with('success', 'Pesanan berhasil dibuat! Silakan selesaikan pembayaran.');
     }
 
     /**
