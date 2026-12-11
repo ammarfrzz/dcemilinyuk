@@ -1834,6 +1834,11 @@ em {
   color: var(--color-text-muted);
 }
 
+/* Form "Pesan Sekarang" mengikuti layout induknya tanpa wrapper sendiri */
+.buy-now-form {
+  display: contents;
+}
+
 .cat-best__actions {
   display: flex;
   align-items: center;

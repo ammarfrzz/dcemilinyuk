@@ -62,6 +62,21 @@ class CartController extends Controller
         ]);
     }
 
+    /**
+     * "Pesan Sekarang": tambahkan produk lalu langsung buka halaman
+     * keranjang yang berisi formulir data pemesan (tanpa popup).
+     */
+    public function buy(Product $product)
+    {
+        try {
+            $this->cart->add($product, 1);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('cart.index')->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('cart.index');
+    }
+
     public function update(Request $request): JsonResponse
     {
         $validated = $request->validate([

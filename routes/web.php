@@ -26,6 +26,7 @@ Route::get('/ketentuan-layanan', [HomeController::class, 'terms'])->name('terms'
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
 Route::get('/keranjang/data', [CartController::class, 'data'])->name('cart.data');
 Route::post('/keranjang/tambah', [CartController::class, 'add'])->name('cart.add');
+Route::post('/keranjang/pesan/{product}', [CartController::class, 'buy'])->name('cart.buy');
 Route::put('/keranjang/update', [CartController::class, 'update'])->name('cart.update');
 Route::delete('/keranjang/hapus', [CartController::class, 'remove'])->name('cart.remove');
 

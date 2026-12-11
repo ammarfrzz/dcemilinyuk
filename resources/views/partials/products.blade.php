@@ -54,17 +54,15 @@
                                     @if ($product->stock <= 0) disabled @endif>
                                 <i class="fa-solid fa-cart-plus"></i>
                             </button>
-                            <button type="button"
-                                    class="btn-primary product-card__btn js-open-order-modal"
-                                    data-id="{{ $product->id }}"
-                                    data-name="{{ $product->name }}"
-                                    data-price="{{ $product->price }}"
-                                    data-formatted-price="{{ $product->formatted_price }}"
-                                    data-image="{{ $product->image_url }}"
-                                    data-category="{{ $product->display_category }}">
-                                <span>Pesan Sekarang</span>
-                                <i class="fa-solid fa-arrow-right"></i>
-                            </button>
+                            <form action="{{ route('cart.buy', $product) }}" method="POST" class="buy-now-form">
+                                @csrf
+                                <button type="submit"
+                                        class="btn-primary product-card__btn"
+                                        @if ($product->stock <= 0) disabled @endif>
+                                    <span>Pesan Sekarang</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

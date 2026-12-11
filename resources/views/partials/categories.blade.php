@@ -63,17 +63,15 @@
                                         <i class="fa-solid fa-cart-plus"></i>
                                     </button>
 
-                                    <button type="button"
-                                            class="btn-primary btn-primary--sm js-open-order-modal"
-                                            data-id="{{ $bestSeller->id }}"
-                                            data-name="{{ $bestSeller->name }}"
-                                            data-price="{{ $bestSeller->price }}"
-                                            data-formatted-price="{{ $bestSeller->formatted_price }}"
-                                            data-image="{{ $bestSeller->image_url }}"
-                                            data-category="{{ $category->name }}">
-                                        <span>Pesan Best Seller</span>
-                                        <i class="fa-solid fa-cart-shopping"></i>
-                                    </button>
+                                    <form action="{{ route('cart.buy', $bestSeller) }}" method="POST" class="buy-now-form">
+                                        @csrf
+                                        <button type="submit"
+                                                class="btn-primary btn-primary--sm"
+                                                @if ($bestSeller->stock <= 0) disabled @endif>
+                                            <span>Pesan Best Seller</span>
+                                            <i class="fa-solid fa-cart-shopping"></i>
+                                        </button>
+                                    </form>
 
                                     <button type="button"
                                             class="cat-card__action"

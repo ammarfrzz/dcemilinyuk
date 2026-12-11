@@ -31,8 +31,9 @@
             @yield('content')
         </main>
 
-        @include('partials.order-modal')
-        @include('partials.cart-drawer')
+        @unless (request()->routeIs('cart.index'))
+            @include('partials.cart-drawer')
+        @endunless
     </div>
 </body>
 </html>

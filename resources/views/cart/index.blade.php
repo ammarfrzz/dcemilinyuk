@@ -13,16 +13,12 @@
 
         <div class="cart-page__header">
             <div>
-                <div class="section-label">Keranjang</div>
                 <h1 class="cart-page__title">Keranjang <em>Belanja</em></h1>
                 <p class="cart-page__desc">
                     Semua menu pilihanmu ada di sini. Periksa jumlahnya, lengkapi data pengiriman,
                     lalu selesaikan pembayaran sekali saja.
                 </p>
             </div>
-            <button type="button" class="btn-text-edit js-open-cart">
-                <i class="fa-solid fa-pen-to-square"></i> Ubah Jumlah
-            </button>
         </div>
 
         @if (session('error'))
@@ -58,9 +54,6 @@
                                         <p class="checkout-card__desc">{{ $totalQuantity }} item dari {{ count($items) }} menu.</p>
                                     </div>
                                 </div>
-                                <button type="button" class="btn-text-edit js-open-cart">
-                                    <i class="fa-solid fa-pen-to-square"></i> Ubah
-                                </button>
                             </div>
 
                             <div class="cart-page__items">
@@ -166,13 +159,12 @@
                                 </div>
                                 <div class="price-breakdown__row">
                                     <span class="price-breakdown__label">Ongkos Kirim</span>
-                                    <span class="price-breakdown__val price-breakdown__val--muted">Dihitung di pembayaran</span>
+                                    <span class="price-breakdown__val">Gratis</span>
                                 </div>
                                 <div class="price-breakdown__divider"></div>
                                 <div class="price-breakdown__row price-breakdown__row--total">
                                     <div>
-                                        <span class="total-title">Total Sementara</span>
-                                        <span class="total-subtitle">Belum termasuk ongkir & biaya layanan</span>
+                                        <span class="total-title">Total Akhir</span>
                                     </div>
                                     <span class="total-price">Rp {{ number_format($subtotal, 0, ',', '.') }}</span>
                                 </div>
@@ -183,12 +175,8 @@
                                     <span>Lanjut ke Pembayaran</span>
                                     <i class="fa-solid fa-arrow-right"></i>
                                 </button>
-                                <a href="{{ route('menu') }}" class="btn-checkout-back-secondary">
-                                    <i class="fa-solid fa-plus"></i>
-                                    <span>Tambah Menu Lain</span>
-                                </a>
                                 <p class="checkout-guarantee-text">
-                                    <i class="fa-solid fa-lock"></i> Pesanan dibuat sekali untuk semua menu di keranjang.
+                                    <i class="fa-solid fa-lock"></i> Pastikan data pemesan dan alamat pengiriman sudah benar sebelum melanjutkan.
                                 </p>
                             </div>
                         </div>

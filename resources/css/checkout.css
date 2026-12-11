@@ -1213,7 +1213,7 @@ textarea.form-control {
 }
 
 .price-breakdown__row--total {
-  align-items: flex-start;
+  align-items: center;
   padding-top: 0.25rem;
 }
 
