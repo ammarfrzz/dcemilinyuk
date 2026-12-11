@@ -38,7 +38,7 @@
                     <div class="form-group">
                         <label class="form-label" for="wa_number">Nomor WhatsApp (tanpa tanda +)</label>
                         <input type="text" name="wa_number" id="wa_number" class="form-input"
-                               value="{{ old('wa_number', $settings['wa_number']) }}" placeholder="6281234567890">
+                               value="{{ old('wa_number', $settings['wa_number']) }}" placeholder="6282184445857">
                         @error('wa_number') <span class="form-error">{{ $message }}</span> @enderror
                     </div>
                     <div class="form-group">

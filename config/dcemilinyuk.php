@@ -10,7 +10,7 @@ return [
      * Nomor WhatsApp tujuan order (format internasional tanpa +).
      * Dipakai untuk generate link https://wa.me/{number}?text=...
      */
-    'wa_number' => env('DCEMILINYUK_WA_NUMBER', '6281234567890'),
+    'wa_number' => env('DCEMILINYUK_WA_NUMBER', '6282184445857'),
 
     /**
      * Nama brand yang dipakai di layout & footer.

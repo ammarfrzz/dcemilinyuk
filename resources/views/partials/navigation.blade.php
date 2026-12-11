@@ -1,6 +1,6 @@
 {{-- Navbar horizontal: fokus pemesanan & katalog + dropdown info yang rapi --}}
 @php
-    $isMoreActive = request()->routeIs('about', 'why-us', 'gallery');
+    $isMoreActive = request()->routeIs('about', 'why-us', 'gallery', 'faq', 'terms');
 @endphp
 @inject('cartService', 'App\Support\Cart')
 @php $cartCount = $cartService->count(); @endphp
@@ -61,6 +61,26 @@
                             <small>Foto sajian &amp; menu</small>
                         </span>
                     </a>
+
+                    <a href="{{ route('faq') }}"
+                       class="nav-dropdown__item {{ request()->routeIs('faq') ? 'is-current' : '' }}"
+                       role="menuitem">
+                        <span class="nav-dropdown__icon"><i class="fa-solid fa-circle-question"></i></span>
+                        <span class="nav-dropdown__text">
+                            <strong>FAQ</strong>
+                            <small>Pertanyaan umum pemesanan</small>
+                        </span>
+                    </a>
+
+                    <a href="{{ route('terms') }}"
+                       class="nav-dropdown__item {{ request()->routeIs('terms') ? 'is-current' : '' }}"
+                       role="menuitem">
+                        <span class="nav-dropdown__icon"><i class="fa-solid fa-file-contract"></i></span>
+                        <span class="nav-dropdown__text">
+                            <strong>Ketentuan Layanan</strong>
+                            <small>Syarat &amp; ketentuan toko</small>
+                        </span>
+                    </a>
                 </div>
             </div>
         </div>
@@ -102,6 +122,12 @@
             </a>
             <a href="{{ route('gallery') }}" class="{{ request()->routeIs('gallery') ? 'active' : '' }}">
                 <i class="fa-solid fa-images"></i> Galeri
+            </a>
+            <a href="{{ route('faq') }}" class="{{ request()->routeIs('faq') ? 'active' : '' }}">
+                <i class="fa-solid fa-circle-question"></i> FAQ
+            </a>
+            <a href="{{ route('terms') }}" class="{{ request()->routeIs('terms') ? 'active' : '' }}">
+                <i class="fa-solid fa-file-contract"></i> Ketentuan Layanan
             </a>
         </div>
     </div>

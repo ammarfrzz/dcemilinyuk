@@ -19,6 +19,8 @@ Route::get('/tentang', [HomeController::class, 'about'])->name('about');
 Route::get('/kenapa-kami', [HomeController::class, 'whyUs'])->name('why-us');
 Route::get('/galeri', [HomeController::class, 'gallery'])->name('gallery');
 Route::get('/menu', [HomeController::class, 'menu'])->name('menu');
+Route::get('/faq', [HomeController::class, 'faq'])->name('faq');
+Route::get('/ketentuan-layanan', [HomeController::class, 'terms'])->name('terms');
 
 // Keranjang Belanja (session)
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');

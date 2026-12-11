@@ -91,6 +91,20 @@ class HomeController extends Controller
         return view('pages.gallery');
     }
 
+    public function faq()
+    {
+        return view('pages.faq', [
+            'categories' => $this->getActiveCategories(),
+        ]);
+    }
+
+    public function terms()
+    {
+        return view('pages.terms', [
+            'categories' => $this->getActiveCategories(),
+        ]);
+    }
+
     /**
      * Ambil daftar kategori aktif dari DB, atau fallback ke config Product::CATEGORIES.
      */

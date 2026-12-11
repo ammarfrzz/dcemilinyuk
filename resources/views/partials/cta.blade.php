@@ -1,7 +1,8 @@
 {{-- Contact / CTA: info lokasi & pemesanan di kiri, peta Google Maps di kanan --}}
 @php
-    $waNumber = $storeSettings['wa_number'] ?? config('dcemilinyuk.wa_number', '6281234567890');
+    $waNumber = $storeSettings['wa_number'] ?? config('dcemilinyuk.wa_number', '6282184445857');
     $waDigits = preg_replace('/[^0-9]/', '', $waNumber);
+    $waDisplay = '+62 821-8444-5857';
 @endphp
 
 <section class="section contact-section" id="contact">
@@ -22,7 +23,7 @@
                         <span class="contact-details__icon"><i class="fa-solid fa-location-dot"></i></span>
                         <div class="contact-details__text">
                             <span class="contact-details__label">Alamat</span>
-                            <span class="contact-details__value">SMA Kemala Bhayangkari 1 Surabaya</span>
+                            <span class="contact-details__value">Jl. Bogangin Baru Blok D no 5</span>
                         </div>
                     </li>
                     <li>
@@ -38,7 +39,7 @@
                             <span class="contact-details__label">WhatsApp</span>
                             <a href="https://wa.me/{{ $waDigits }}" target="_blank" rel="noopener"
                                class="contact-details__value contact-details__value--link">
-                                +{{ ltrim($waDigits, '0') }}
+                                {{ $waDisplay }}
                             </a>
                         </div>
                     </li>
@@ -58,8 +59,11 @@
 
             <div class="contact-map">
                 <iframe
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3112.315155868629!2d112.73177317373658!3d-7.311040092696916!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7fb430814f32d%3A0x741a12d1d109b1df!2sSMA%20Kemala%20Bhayangkari%201%20Surabaya!5e1!3m2!1sid!2sid!4v1796802780074!5m2!1sid!2sid"
-                    title="Lokasi DcemilinYuk — SMA Kemala Bhayangkari 1 Surabaya"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3112.2185427767918!2d112.70302907373687!3d-7.324889892683263!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2dd7fc998519c637%3A0x66164211ef66c802!2sJl.%20Bogangin%20Baru%20Blk.%20D%20No.5%2C%20Kedurus%2C%20Kec.%20Karangpilang%2C%20Surabaya%2C%20Jawa%20Timur%2060222!5e1!3m2!1sid!2sid!4v1796990299994!5m2!1sid!2sid"
+                    width="600"
+                    height="450"
+                    style="border:0;"
+                    title="Lokasi DcemilinYuk — Jl. Bogangin Baru Blok D No.5, Surabaya"
                     allowfullscreen=""
                     loading="lazy"
                     referrerpolicy="strict-origin-when-cross-origin"></iframe>
@@ -67,3 +71,4 @@
         </div>
     </div>
 </section>
+

@@ -24,8 +24,9 @@
                 <h4>Bantuan</h4>
                 <div class="footer-links">
                     <a href="{{ route('home') }}#howto" data-scroll-to="howto">Cara Pesan</a>
-                    <a href="#">FAQ</a>
-                    <a href="#">Ketentuan Layanan</a>
+                    <a href="https://wa.me/6282184445857" target="_blank" rel="noopener noreferrer">Kontak</a>
+                    <a href="{{ route('faq') }}">FAQ</a>
+                    <a href="{{ route('terms') }}">Ketentuan Layanan</a>
                 </div>
             </div>
         </div>
