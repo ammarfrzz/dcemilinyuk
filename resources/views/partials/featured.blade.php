@@ -29,6 +29,7 @@
                             <span class="featured-hero__price">{{ $heroProduct->formatted_price }}</span>
                             <form action="{{ route('cart.buy', $heroProduct) }}" method="POST" class="buy-now-form">
                                 @csrf
+                                <input type="hidden" name="back_url" value="{{ request()->getRequestUri().'#featured' }}">
                                 <button type="submit"
                                         class="btn-primary btn-primary--sm">
                                     <span>Pesan Sekarang</span>
@@ -56,6 +57,7 @@
                         </div>
                         <form action="{{ route('cart.buy', $item) }}" method="POST" class="buy-now-form">
                             @csrf
+                            <input type="hidden" name="back_url" value="{{ request()->getRequestUri().'#featured' }}">
                             <button type="submit" class="featured-item__link">
                                 Pesan
                                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none">

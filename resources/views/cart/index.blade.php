@@ -5,7 +5,7 @@
     <div class="container checkout-container">
 
         <div class="checkout-top-bar">
-            <a href="{{ route('menu') }}" class="btn-checkout-back">
+            <a href="{{ session('buy_now_back', route('menu')) }}" class="btn-checkout-back">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>Kembali</span>
             </a>

@@ -76,7 +76,7 @@ class CheckoutController extends Controller
             'payment_method.in' => 'Metode pembayaran tidak valid atau sedang dinonaktifkan.',
         ]);
 
-        $items = $cart->items();
+        $items = $cart->checkoutItems();
 
         if (empty($items)) {
             return redirect()->route('cart.index')->with('error', 'Keranjang belanja masih kosong.');
@@ -101,6 +101,7 @@ class CheckoutController extends Controller
         $this->orderService->reduceStock($order);
 
         $cart->clear();
+        $cart->clearBuyNow();
 
         return redirect()->route('checkout.success', ['order_number' => $order->order_number])
             ->with('success', 'Pesanan berhasil dibuat! Silakan selesaikan pembayaran.');

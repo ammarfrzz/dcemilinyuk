@@ -15,12 +15,68 @@ class Cart
 {
     private const SESSION_KEY = 'cart';
 
+    /**
+     * Item sementara dari tombol "Pesan Sekarang" / "Pesan Best Seller".
+     * Item ini hanya ditampilkan di halaman keranjang dan TIDAK pernah
+     * dicatat ke keranjang belanja, sehingga tidak meninggalkan riwayat
+     * kalau customer membatalkan pesanan.
+     */
+    private const BUY_NOW_KEY = 'buy_now';
+
+    /**
+     * URL asal "Pesan Sekarang" supaya tombol Kembali di halaman keranjang
+     * mengarah ke halaman tempat customer menekan tombol itu.
+     */
+    private const BUY_NOW_BACK_KEY = 'buy_now_back';
+
     /** @return array<int, int> */
     public function raw(): array
     {
         $raw = session()->get(self::SESSION_KEY, []);
 
         return is_array($raw) ? $raw : [];
+    }
+
+    /** @return array<int, int> */
+    public function rawBuyNow(): array
+    {
+        $raw = session()->get(self::BUY_NOW_KEY, []);
+
+        return is_array($raw) ? $raw : [];
+    }
+
+    /**
+     * Simpan satu produk sebagai item "Pesan Sekarang" (di luar keranjang).
+     *
+     * @throws InvalidArgumentException
+     */
+    public function setBuyNow(Product $product, int $quantity = 1, ?string $backUrl = null): void
+    {
+        if (! $product->available || $product->stock <= 0) {
+            throw new InvalidArgumentException("Produk '{$product->name}' sedang tidak tersedia.");
+        }
+
+        $quantity = max(1, min($quantity, $product->stock));
+
+        session()->put(self::BUY_NOW_KEY, [$product->id => $quantity]);
+
+        if ($backUrl !== null && $backUrl !== '') {
+            session()->put(self::BUY_NOW_BACK_KEY, $backUrl);
+        } else {
+            session()->forget(self::BUY_NOW_BACK_KEY);
+        }
+    }
+
+    public function buyNowBackUrl(): ?string
+    {
+        $url = session()->get(self::BUY_NOW_BACK_KEY);
+
+        return is_string($url) && $url !== '' ? $url : null;
+    }
+
+    public function clearBuyNow(): void
+    {
+        session()->forget([self::BUY_NOW_KEY, self::BUY_NOW_BACK_KEY]);
     }
 
     /**
@@ -95,6 +151,43 @@ class Cart
             return [];
         }
 
+        $cleaned = $quantities;
+        $rows = $this->buildRows($quantities, $cleaned);
+
+        if ($cleaned !== $quantities) {
+            $this->save($cleaned);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Item yang ditampilkan & diproses di halaman keranjang: gabungan isi
+     * keranjang dengan item sementara "Pesan Sekarang" (buy_now).
+     *
+     * @return array<int, array{product: Product, quantity: int, subtotal: int, formatted_subtotal: string}>
+     */
+    public function checkoutItems(): array
+    {
+        // Bersihkan dulu item keranjang yang sudah tidak valid.
+        $this->items();
+
+        $quantities = $this->raw();
+
+        foreach ($this->rawBuyNow() as $productId => $quantity) {
+            $quantities[$productId] = ($quantities[$productId] ?? 0) + (int) $quantity;
+        }
+
+        return empty($quantities) ? [] : $this->buildRows($quantities);
+    }
+
+    /**
+     * @param  array<int, int>  $quantities
+     * @param  array<int, int>|null  $cleaned
+     * @return array<int, array{product: Product, quantity: int, subtotal: int, formatted_subtotal: string}>
+     */
+    private function buildRows(array $quantities, ?array &$cleaned = null): array
+    {
         $products = Product::whereIn('id', array_keys($quantities))->get()->keyBy('id');
         $rows = [];
         $cleaned = $quantities;
@@ -112,16 +205,18 @@ class Cart
             // Stok bisa berubah setelah item masuk keranjang.
             $quantity = min((int) $quantity, $product->stock);
 
+            if ($quantity <= 0) {
+                unset($cleaned[$productId]);
+
+                continue;
+            }
+
             $rows[] = [
                 'product' => $product,
                 'quantity' => $quantity,
                 'subtotal' => $product->price * $quantity,
                 'formatted_subtotal' => 'Rp '.number_format($product->price * $quantity, 0, ',', '.'),
             ];
-        }
-
-        if ($cleaned !== $quantities) {
-            $this->save($cleaned);
         }
 
         return $rows;

@@ -666,6 +666,29 @@ function initCategoryCardActions() {
 }
 
 /* ============================================
+   Hash awal — pastikan halaman yang dibuka dengan
+   #section (mis. /#products dari tombol kembali di
+   halaman katalog) benar-benar berhenti di section itu
+   ============================================ */
+function initInitialHashScroll(lenis) {
+  const hash = window.location.hash.replace('#', '')
+  if (!hash) return
+
+  const target = document.getElementById(hash)
+  if (!target) return
+
+  // Tunggu reveal & ScrollTrigger selesai mengukur tinggi halaman.
+  window.setTimeout(() => {
+    const top = target.getBoundingClientRect().top
+
+    // Sudah berada di section tujuan (browser sudah menggulir sendiri).
+    if (top > -80 && top < 120) return
+
+    scrollToSection(lenis, hash)
+  }, 600)
+}
+
+/* ============================================
    Bootstrap — setara urutan mounting di App.tsx
    ============================================ */
 function revealMain() {
@@ -705,3 +728,4 @@ initTestimonials()
 initCTA()
 initProductFilter()
 initCart(lenis)
+initInitialHashScroll(lenis)

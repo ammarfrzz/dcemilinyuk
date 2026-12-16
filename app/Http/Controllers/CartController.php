@@ -18,7 +18,7 @@ class CartController extends Controller
      */
     public function index()
     {
-        $items = $this->cart->items();
+        $items = $this->cart->checkoutItems();
 
         return view('cart.index', [
             'items' => $items,
@@ -96,18 +96,43 @@ class CartController extends Controller
     }
 
     /**
-     * "Pesan Sekarang": tambahkan produk lalu langsung buka halaman
-     * keranjang yang berisi formulir data pemesan (tanpa popup).
+     * "Pesan Sekarang" / "Pesan Best Seller": tampilkan produk di halaman
+     * keranjang tanpa memasukkannya ke keranjang belanja.
      */
-    public function buy(Product $product)
+    public function buy(Request $request, Product $product)
     {
+        $backUrl = $this->sanitizeBackUrl($request->input('back_url'));
+
         try {
-            $this->cart->add($product, 1);
+            $this->cart->setBuyNow($product, 1, $backUrl);
         } catch (InvalidArgumentException $e) {
+            $this->cart->clearBuyNow();
+
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
 
         return redirect()->route('cart.index');
+    }
+
+    /**
+     * Hanya izinkan path internal (mis. "/" dari landing page atau "/menu"
+     * dari katalog lengkap) sebagai tujuan tombol Kembali.
+     */
+    private function sanitizeBackUrl(mixed $value): ?string
+    {
+        if (! is_string($value) || $value === '') {
+            return null;
+        }
+
+        if (! str_starts_with($value, '/') || str_starts_with($value, '//')) {
+            return null;
+        }
+
+        if (str_contains($value, '\\') || preg_match('/[\r\n]/', $value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     public function update(Request $request): JsonResponse

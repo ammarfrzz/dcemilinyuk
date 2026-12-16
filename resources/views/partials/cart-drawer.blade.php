@@ -43,7 +43,7 @@
                 <span>Lanjut</span>
                 <i class="fa-solid fa-arrow-right"></i>
             </a>
-            <a href="{{ route('menu') }}" class="cart-drawer__continue">Tambah menu lagi</a>
+            <a href="{{ route('menu') }}" class="cart-drawer__continue" role="button">Tambah menu lagi</a>
         </div>
     </aside>
 </div>

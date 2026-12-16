@@ -56,6 +56,7 @@
                             </button>
                             <form action="{{ route('cart.buy', $product) }}" method="POST" class="buy-now-form">
                                 @csrf
+                                <input type="hidden" name="back_url" value="{{ request()->getRequestUri().'#products' }}">
                                 <button type="submit"
                                         class="btn-primary product-card__btn"
                                         @if ($product->stock <= 0) disabled @endif>

@@ -258,6 +258,15 @@ export function initCart(lenis) {
     trigger.addEventListener('click', closeDrawer)
   })
 
+  // "Tambah menu lagi": cukup tutup drawer, halaman tetap di tempat
+  // (sama seperti tombol close di keranjang).
+  document.querySelectorAll('.cart-drawer__continue').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      closeDrawer()
+    })
+  })
+
   drawer.addEventListener('click', (event) => {
     if (event.target === drawer) closeDrawer()
   })
