@@ -689,6 +689,61 @@ function initInitialHashScroll(lenis) {
 }
 
 /* ============================================
+   Page scroll lock — dipakai popup konfirmasi agar
+   halaman di belakangnya tidak ikut ter-scroll.
+
+   Sengaja TIDAK memakai overflow: hidden pada html/body:
+   body punya overflow-x: hidden, sehingga mengubah overflow
+   html membuat body jadi scroll container sendiri dan
+   position: sticky (card ringkasan kanan) ikut melompat.
+   Cukup hentikan Lenis + cegah event scroll native.
+   ============================================ */
+function initPageScrollLock(lenis) {
+  let locked = false
+
+  const isInsideDialog = (target) =>
+    target instanceof Element && Boolean(target.closest('.confirm-dialog, [data-lenis-prevent]'))
+
+  const blockNativeScroll = (event) => {
+    if (!locked || isInsideDialog(event.target)) return
+    if (event.cancelable) event.preventDefault()
+  }
+
+  document.addEventListener('page-scroll-lock', (event) => {
+    locked = Boolean(event.detail?.locked)
+
+    if (!lenis) return
+
+    if (locked) {
+      lenis.stop()
+    } else {
+      lenis.start()
+    }
+  })
+
+  // Perangkat touch / browser tanpa Lenis tetap terkunci tanpa mengubah layout.
+  window.addEventListener('touchmove', blockNativeScroll, { passive: false })
+  window.addEventListener('wheel', blockNativeScroll, { passive: false })
+
+  window.addEventListener('keydown', (event) => {
+    if (!locked) return
+
+    const scrollKeys = [' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']
+    if (!scrollKeys.includes(event.key)) return
+
+    const target = event.target
+    if (
+      target instanceof HTMLElement &&
+      target.closest('input, textarea, select, button, a, [contenteditable="true"]')
+    ) {
+      return
+    }
+
+    event.preventDefault()
+  })
+}
+
+/* ============================================
    Bootstrap — setara urutan mounting di App.tsx
    ============================================ */
 function revealMain() {
@@ -706,6 +761,7 @@ const lenis = initLenis()
 
 // Navigasi & scroll progress
 initNavigation(lenis)
+initPageScrollLock(lenis)
 initScrollProgress()
 
 // Takapedia Hero Banner Carousel

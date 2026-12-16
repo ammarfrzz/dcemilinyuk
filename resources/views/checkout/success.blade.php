@@ -210,7 +210,9 @@
                 {{-- Pernyataan konfirmasi bukti pembayaran --}}
                 <label class="confirm-receipt-check" for="confirmReceiptCheck">
                     <input type="checkbox" id="confirmReceiptCheck">
-                    <span>Saya telah screenshoot bukti pembayaran dan mendownload nota transaksi.</span>
+                    <span>{{ $order->payment_method === 'cod'
+                        ? 'Saya telah mendownload nota transaksi.'
+                        : 'Saya telah screenshoot bukti pembayaran dan mendownload nota transaksi.' }}</span>
                 </label>
 
                 <div class="success-actions">

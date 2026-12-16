@@ -181,22 +181,6 @@
                                                 <button type="button" class="bank-tab" data-bank="bri">BRI</button>
                                             </div>
 
-                                            @foreach ($bankAccounts as $key => $bank)
-                                                <div class="bank-detail-box {{ $loop->first ? 'bank-detail-box--active' : '' }}"
-                                                     id="cart-bank-box-{{ $key }}">
-                                                    <div class="bank-detail-row">
-                                                        <div>
-                                                            <div class="bank-name">{{ $bank['name'] }}</div>
-                                                            <div class="account-num">{{ $bank['account_number'] }}</div>
-                                                            <div class="account-holder">a.n. <strong>{{ $bank['account_holder'] }}</strong></div>
-                                                        </div>
-                                                        <button type="button" class="btn-copy-acc"
-                                                                data-clipboard="{{ $bank['account_number'] }}">
-                                                            <i class="fa-regular fa-copy"></i> Salin
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            @endforeach
                                         </div>
                                     </div>
                                 </label>
@@ -369,39 +353,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 bankInput.checked = true;
             }
 
-            form.querySelectorAll('.bank-detail-box').forEach(function (box) {
-                box.classList.toggle('bank-detail-box--active', box.id === 'cart-bank-box-' + tab.dataset.bank);
-            });
-
             cards.forEach(function (card) {
                 card.classList.toggle('payment-option-card--active', card.contains(bankInput));
             });
         });
     });
 
-    // Salin nomor rekening
-    form.querySelectorAll('.btn-copy-acc').forEach(function (btn) {
-        btn.addEventListener('click', function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-
-            const number = btn.dataset.clipboard || '';
-            const original = btn.innerHTML;
-
-            function done() {
-                btn.innerHTML = '<i class="fa-solid fa-check"></i> Tersalin';
-                setTimeout(function () {
-                    btn.innerHTML = original;
-                }, 1800);
-            }
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(number).then(done).catch(done);
-            } else {
-                done();
-            }
-        });
-    });
+    // Kunci scroll halaman selama popup konfirmasi terbuka.
+    function setPageScrollLock(locked) {
+        document.dispatchEvent(new CustomEvent('page-scroll-lock', {
+            detail: { locked: locked }
+        }));
+    }
 
     function openModal() {
         const selected = form.querySelector('input[name="payment_method"]:checked');
@@ -425,13 +388,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
         modal.classList.add('confirm-backdrop--open');
         modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
+        setPageScrollLock(true);
     }
 
     function closeModal() {
         modal.classList.remove('confirm-backdrop--open');
         modal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
+        setPageScrollLock(false);
     }
 
     form.addEventListener('submit', function (event) {
