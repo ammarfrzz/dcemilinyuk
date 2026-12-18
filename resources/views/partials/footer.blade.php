@@ -8,7 +8,7 @@
     <div class="container">
         <div class="footer-grid">
             <div>
-                <div class="footer-brand">{{ config('dcemilinyuk.brand') }}</div>
+                <div class="footer-brand">{{ \App\Models\Setting::get('brand_name', config('dcemilinyuk.brand')) }}</div>
                 <p class="footer-desc text-body">Katalog cemilan dan minuman terbaik dari pedagang kecil lokal.</p>
             </div>
             <div>
@@ -31,7 +31,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; {{ date('Y') }} {{ config('dcemilinyuk.brand') }} &mdash; Dibuat untuk pedagang lokal Indonesia.</p>
+            <p>&copy; {{ date('Y') }} {{ \App\Models\Setting::get('brand_name', config('dcemilinyuk.brand')) }} &mdash; Dibuat untuk pedagang lokal Indonesia.</p>
         </div>
     </div>
 </footer>

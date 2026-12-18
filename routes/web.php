@@ -80,12 +80,11 @@ Route::prefix('admin')->middleware('admin.auth')->name('admin.')->group(function
     Route::post('/stock/{id}/restock', [AdminStockController::class, 'restock'])->name('stock.restock');
     Route::put('/stock/{id}', [AdminStockController::class, 'update'])->name('stock.update');
 
-    // 6. Manage Pengaturan Toko
-    Route::get('/manage-pengaturan', [AdminSettingController::class, 'index'])->name('settings.index');
-    Route::put('/manage-pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
-
-    // 7. Kelola Pengguna (khusus Super Admin)
+    // 6. Pengaturan Toko & 7. Kelola Pengguna (khusus Super Admin)
     Route::middleware('superadmin')->group(function () {
+        Route::get('/manage-pengaturan', [AdminSettingController::class, 'index'])->name('settings.index');
+        Route::put('/manage-pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
+
         Route::get('/manage-pengguna', [AdminUserController::class, 'index'])->name('users.index');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::put('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');

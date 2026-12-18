@@ -84,12 +84,14 @@
                         <span>Manage Stock</span>
                     </a>
 
-                    {{-- 6. Manage Pengaturan --}}
-                    <a href="{{ route('admin.settings.index') }}" 
-                       class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-gear"></i>
-                        <span>Pengaturan Toko</span>
-                    </a>
+                    {{-- 6. Manage Pengaturan (Super Admin) --}}
+                    @if(auth()->user()?->isSuperAdmin())
+                        <a href="{{ route('admin.settings.index') }}" 
+                           class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Pengaturan Toko</span>
+                        </a>
+                    @endif
 
                     {{-- 7. Kelola Pengguna (Super Admin) --}}
                     @if(auth()->user()?->isSuperAdmin())

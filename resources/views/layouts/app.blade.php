@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="DcemilinYuk - Katalog cemilan dan minuman dari pedagang kecil lokal.">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('dcemilinyuk.brand') }} — Cemilan & Minuman Favorit</title>
+    <title>{{ \App\Models\Setting::get('brand_name', config('dcemilinyuk.brand')) }} — Cemilan & Minuman Favorit</title>
 
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
