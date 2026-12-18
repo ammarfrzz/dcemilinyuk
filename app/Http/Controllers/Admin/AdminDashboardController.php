@@ -93,9 +93,13 @@ class AdminDashboardController extends Controller
     {
         $start = now()->copy()->subMonths(5)->startOfMonth();
 
+        $periodExpr = \Illuminate\Support\Facades\DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', order_date)"
+            : "DATE_FORMAT(order_date, '%Y-%m')";
+
         $rows = Order::where('status', '!=', 'Dibatalkan')
             ->where('order_date', '>=', $start)
-            ->selectRaw("strftime('%Y-%m', order_date) AS period, SUM(total_amount) AS total")
+            ->selectRaw("{$periodExpr} AS period, SUM(total_amount) AS total")
             ->groupBy('period')
             ->pluck('total', 'period');
 

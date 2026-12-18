@@ -958,7 +958,10 @@ body.admin-body {
    =================================================================== */
 
 .admin-login-body {
-    background-color: #081424;
+    background-color: #0d1929;
+    background-image:
+        radial-gradient(ellipse 65% 55% at 12% 8%, rgba(255, 106, 0, 0.10) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 50% at 90% 92%, rgba(56, 130, 189, 0.08) 0%, transparent 65%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -970,24 +973,9 @@ body.admin-body {
 }
 
 /* Atmospheric Glow Background */
-.login-bg-glow-1 {
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, rgba(255, 106, 0, 0.12) 0%, transparent 70%);
-    top: -150px;
-    right: -150px;
-    pointer-events: none;
-}
-
+.login-bg-glow-1,
 .login-bg-glow-2 {
-    position: absolute;
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, transparent 70%);
-    bottom: -150px;
-    left: -150px;
-    pointer-events: none;
+    display: none;
 }
 
 .login-card {
@@ -995,34 +983,57 @@ body.admin-body {
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 22px;
     width: 100%;
-    max-width: 440px;
-    padding: 44px 38px;
+    max-width: 860px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    overflow: hidden;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
     position: relative;
     z-index: 10;
 }
 
+.login-card__aside {
+    background: #0b1a2e;
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 40px 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 24px;
+}
+
+.login-card__main {
+    padding: 40px 38px;
+}
+
 .login-brand {
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 12px;
-    margin-bottom: 28px;
+    margin-bottom: 0;
 }
 
-.login-brand .logo-icon-box {
-    width: 38px;
-    height: 38px;
-    font-size: 19px;
+.login-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    display: block;
+    flex-shrink: 0;
 }
 
-.login-brand .logo-text {
+.login-brand span {
+    font-family: 'Playfair Display', Georgia, serif;
     font-size: 24px;
+    font-weight: 700;
+    color: #ff8a3d;
+    letter-spacing: -0.01em;
 }
 
 .login-header {
-    text-align: center;
-    margin-bottom: 30px;
+    text-align: left;
+    margin-bottom: 0;
 }
 
 .login-title {
@@ -1135,50 +1146,80 @@ body.admin-body {
 }
 
 .login-demo-box {
-    margin-top: 24px;
-    background: rgba(255, 106, 0, 0.08);
-    border: 1px dashed rgba(255, 106, 0, 0.35);
+    margin-top: 22px;
+    padding: 14px 16px 16px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
-    padding: 14px;
-    text-align: center;
-    cursor: pointer;
+    text-align: left;
     transition: var(--adm-transition);
-}
-
-.login-demo-box:hover {
-    background: rgba(255, 106, 0, 0.14);
 }
 
 .demo-box-label {
     font-size: 11px;
-    font-weight: 700;
-    color: #ff8a3d;
+    font-weight: 600;
+    color: #f0a36b;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 4px;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
 }
 
 .demo-box-creds {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     font-size: 13px;
     color: #e2e8f0;
 }
 
-.demo-box-creds strong {
-    color: #ffffff;
-}
-
-.login-back-link {
-    display: block;
-    text-align: center;
-    margin-top: 24px;
-    color: #64748b;
-    font-size: 13px;
-    text-decoration: none;
+.demo-account {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(9, 22, 40, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 9px;
+    cursor: pointer;
+    text-align: left;
     transition: var(--adm-transition);
 }
 
-.login-back-link:hover {
-    color: #cbd5e1;
+.demo-account:hover {
+    background: rgba(255, 106, 0, 0.09);
+    border-color: rgba(255, 138, 61, 0.4);
+}
+
+.demo-account code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    color: #f1f5f9;
+}
+
+.demo-account code:last-child {
+    font-size: 11.5px;
+    color: #94a3b8;
+}
+
+@media (max-width: 760px) {
+    .login-card {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+    }
+
+    .login-card__aside {
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        padding: 28px 26px;
+        gap: 22px;
+    }
+
+    .login-card__main {
+        padding: 28px 26px 32px;
+    }
 }
 
 /* Flash Alerts */

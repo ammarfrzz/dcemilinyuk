@@ -60,7 +60,7 @@ class AdminAuthController extends Controller
 
         RateLimiter::clear($this->throttleKey($request));
 
-        Auth::login($user, $request->boolean('remember'));
+        Auth::login($user);
         $request->session()->regenerate();
 
         $user->forceFill(['last_login_at' => now()])->save();
