@@ -66,7 +66,18 @@
                             </td>
                             <td>{{ $order->order_date }}</td>
                             <td>{{ $order->items_count }}</td>
-                            <td>{{ $order->product_summary }}</td>
+                            <td>
+                                @if ($order->items->isNotEmpty())
+                                    <span class="text-bold" style="font-weight: 600;">{{ $order->items->first()->product_name }}</span>
+                                    @if ($order->items->count() > 1)
+                                        <a href="{{ route('admin.orders.show', $order->id) }}" class="product-more-link">
+                                            +{{ $order->items->count() - 1 }} pesanan lainnya
+                                        </a>
+                                    @endif
+                                @else
+                                    {{ $order->product_name }}
+                                @endif
+                            </td>
                             <td class="price-text">{{ $order->formatted_total }}</td>
                             <td>
                                 <button type="button" 
