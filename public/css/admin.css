@@ -100,17 +100,12 @@ body.admin-body {
     padding-left: 4px;
 }
 
-.logo-icon-box {
+.admin-logo__img {
     width: 32px;
     height: 32px;
-    background: #ff6a00;
     border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #ffffff;
-    font-size: 16px;
-    box-shadow: 0 4px 12px rgba(255, 106, 0, 0.4);
+    display: block;
+    flex-shrink: 0;
 }
 
 .logo-text {
@@ -375,6 +370,54 @@ body.admin-body {
     background-color: #ff6a00;
     color: #ffffff;
     border-color: #ff6a00;
+}
+
+.product-action-buttons {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-icon-delete {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    transition: var(--adm-transition);
+}
+
+.btn-icon-delete:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.edit-image-preview-wrap {
+    width: 100%;
+    height: 130px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.edit-image-preview {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
 }
 
 /* ===================================================================

@@ -25,8 +25,7 @@ class HomeController extends Controller
             'products' => Product::available()
                 ->with('categoryInfo:id,name,code,icon')
                 ->category($selectedCategory)
-                ->orderBy('category')
-                ->orderBy('name')
+                ->orderByDesc('id')
                 ->get(),
 
             // Best seller untuk section Featured (8 teratas berdasarkan sold)

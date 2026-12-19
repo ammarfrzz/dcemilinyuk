@@ -25,9 +25,7 @@
     {{-- Mobile Top Navigation --}}
     <div class="mobile-topbar">
         <div class="admin-logo" style="margin-bottom: 0;">
-            <div class="logo-icon-box">
-                <i class="fa-solid fa-snowflake"></i>
-            </div>
+            <img src="{{ asset('favicon.svg') }}" alt="D'Cemilinyuk logo" class="admin-logo__img" width="32" height="32">
             <div class="logo-text">D'Cemilin<span>Yuk</span></div>
         </div>
         <button class="btn-menu-toggle" id="btnToggleSidebar" aria-label="Toggle Menu">
@@ -41,9 +39,7 @@
             <div class="sidebar-top">
                 {{-- Brand Header --}}
                 <a href="{{ route('admin.dashboard') }}" class="admin-logo">
-                    <div class="logo-icon-box">
-                        <i class="fa-solid fa-snowflake"></i>
-                    </div>
+                    <img src="{{ asset('favicon.svg') }}" alt="D'Cemilinyuk logo" class="admin-logo__img" width="32" height="32">
                     <div class="logo-text">D'Cemilin<span>Yuk</span></div>
                 </a>
 
@@ -143,6 +139,20 @@
                 <div class="alert-box alert-info">
                     <i class="fa-solid fa-circle-info"></i>
                     <span>{{ session('info') }}</span>
+                </div>
+            @endif
+
+            @if($errors->any())
+                <div class="alert-box alert-danger">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <div>
+                        <strong>Data gagal disimpan:</strong>
+                        <ul style="margin: 6px 0 0; padding-left: 18px;">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
             @endif
 

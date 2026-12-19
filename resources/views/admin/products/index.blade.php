@@ -50,7 +50,7 @@
                         <th>HARGA SATUAN</th>
                         <th>STOK</th>
                         <th>STATUS</th>
-                        <th style="text-align: center; width: 80px;">AKSI</th>
+                        <th style="text-align: center; width: 110px;">AKSI</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -76,12 +76,22 @@
                                 </span>
                             </td>
                             <td style="text-align: center;">
-                                <button type="button" 
-                                        class="btn-icon-edit" 
-                                        title="Edit Produk"
-                                        onclick="openEditProductModal({{ json_encode($product) }})">
-                                    <i class="fa-solid fa-pencil"></i>
-                                </button>
+                                <div class="product-action-buttons">
+                                    <button type="button" 
+                                            class="btn-icon-edit" 
+                                            title="Edit Produk"
+                                            aria-label="Edit Produk {{ $product->name }}"
+                                            onclick="openEditProductModal({{ json_encode($product) }}, {{ json_encode($product->image_url) }})">
+                                        <i class="fa-solid fa-pencil"></i>
+                                    </button>
+                                    <button type="button"
+                                            class="btn-icon-delete"
+                                            title="Hapus Produk"
+                                            aria-label="Hapus Produk {{ $product->name }}"
+                                            onclick="openDeleteProductModal({{ $product->id }}, {{ json_encode($product->name) }})">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -115,12 +125,19 @@
                 <h3 class="modal-title">Tambah Produk Baru</h3>
                 <button type="button" class="modal-close-btn" onclick="closeModal('modalAddProduct')">&times;</button>
             </div>
-            <form action="{{ route('admin.products.store') }}" method="POST">
+            <form action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
+                <input type="hidden" name="_form" value="add">
                 <div class="modal-body">
                     <div class="form-group">
                         <label class="form-label" for="add_name">Nama Produk</label>
                         <input type="text" name="name" id="add_name" class="form-input" placeholder="Contoh: Nugget Ayam Premium" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="add_image">Gambar Produk (Opsional)</label>
+                        <input type="file" name="image" id="add_image" class="form-input" accept="image/jpeg,image/png,image/webp">
+                        <small style="display: block; margin-top: 6px; font-size: 12px; color: #94a3b8;">Format JPG, PNG, atau WEBP. Maksimal 2MB.</small>
                     </div>
 
                     <div class="form-row-2">
@@ -174,13 +191,26 @@
                 <h3 class="modal-title">Edit Data Produk</h3>
                 <button type="button" class="modal-close-btn" onclick="closeModal('modalEditProduct')">&times;</button>
             </div>
-            <form id="formEditProduct" method="POST" action="">
+            <form id="formEditProduct" method="POST" action="" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="modal-body">
                     <div class="form-group">
                         <label class="form-label" for="edit_name">Nama Produk</label>
                         <input type="text" name="name" id="edit_name" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit_image">Gambar Produk</label>
+                        <div class="edit-image-preview-wrap">
+                            <img id="edit_image_preview" src="" alt="Preview gambar produk" class="edit-image-preview">
+                        </div>
+                        <input type="file" name="image" id="edit_image" class="form-input" accept="image/jpeg,image/png,image/webp">
+                        <small style="display: block; margin-top: 6px; font-size: 12px; color: #94a3b8;">Biarkan kosong jika tidak ingin mengganti gambar. Format JPG, PNG, atau WEBP, maksimal 2MB.</small>
+                        <label style="display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #64748b; font-weight: 500; cursor: pointer;">
+                            <input type="checkbox" name="remove_image" id="edit_remove_image" value="1">
+                            Hapus gambar saat ini
+                        </label>
                     </div>
 
                     <div class="form-row-2">
@@ -198,15 +228,9 @@
                         </div>
                     </div>
 
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label class="form-label" for="edit_price">Harga Satuan (Rp)</label>
-                            <input type="number" name="price" id="edit_price" class="form-input" min="0" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label" for="edit_stock">Jumlah Stok</label>
-                            <input type="number" name="stock" id="edit_stock" class="form-input" min="0" required>
-                        </div>
+                    <div class="form-group">
+                        <label class="form-label" for="edit_price">Harga Satuan (Rp)</label>
+                        <input type="number" name="price" id="edit_price" class="form-input" min="0" required>
                     </div>
 
                     <div class="form-group">
@@ -226,11 +250,80 @@
             </form>
         </div>
     </div>
+
+    {{-- Modal Hapus Produk --}}
+    <div class="modal-backdrop" id="modalDeleteProduct">
+        <div class="modal-box" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Hapus Produk</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalDeleteProduct')">&times;</button>
+            </div>
+            <form id="formDeleteProduct" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="modal-body">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background-color: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+                        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">
+                            Apakah Anda yakin ingin menghapus produk <strong id="deleteProductName" style="color: #0f172a;"></strong>?
+                            <br><span style="color: #dc2626; font-size: 13px;">Tindakan ini tidak dapat dibatalkan.</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalDeleteProduct')">Batal</button>
+                    <button type="submit" class="btn-danger">Hapus Produk</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
 <script>
-    function openEditProductModal(product) {
+    @if ($errors->any() && old('_form') === 'add')
+        document.addEventListener('DOMContentLoaded', function () {
+            openModal('modalAddProduct');
+        });
+    @endif
+
+    function openDeleteProductModal(productId, productName) {
+        document.getElementById('deleteProductName').textContent = productName;
+        document.getElementById('formDeleteProduct').action = `/admin/products/${productId}`;
+        openModal('modalDeleteProduct');
+    }
+
+    const editImageInput = document.getElementById('edit_image');
+    const editImagePreview = document.getElementById('edit_image_preview');
+    const editRemoveImage = document.getElementById('edit_remove_image');
+
+    if (editImageInput) {
+        editImageInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                editRemoveImage.checked = false;
+                editImagePreview.src = URL.createObjectURL(this.files[0]);
+            }
+        });
+    }
+
+    if (editRemoveImage) {
+        editRemoveImage.addEventListener('change', function () {
+            if (this.checked) {
+                editImageInput.value = '';
+                editImagePreview.style.visibility = 'hidden';
+            } else {
+                editImagePreview.style.visibility = 'visible';
+            }
+        });
+    }
+
+    function openEditProductModal(product, imageUrl) {
+        document.getElementById('edit_image').value = '';
+        document.getElementById('edit_remove_image').checked = false;
+        editImagePreview.src = imageUrl || '';
+        editImagePreview.style.visibility = 'visible';
         document.getElementById('edit_name').value = product.name || '';
         document.getElementById('edit_sku').value = product.sku || ('DC-00' + (product.id || ''));
         
@@ -244,7 +337,6 @@
         }
         
         document.getElementById('edit_price').value = product.price || 0;
-        document.getElementById('edit_stock').value = product.stock || 45;
         document.getElementById('edit_min_stock').value = product.min_stock || 10;
         document.getElementById('edit_desc').value = product.description || '';
         document.getElementById('formEditProduct').action = `/admin/products/${product.id}`;

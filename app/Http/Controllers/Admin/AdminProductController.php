@@ -64,6 +64,9 @@ class AdminProductController extends Controller
             'name.required' => 'Nama produk wajib diisi.',
             'category_name.required' => 'Kategori wajib dipilih.',
             'price.required' => 'Harga wajib diisi.',
+            'stock.required' => 'Stok awal wajib diisi.',
+            'image.image' => 'File gambar tidak valid.',
+            'image.mimes' => 'Format gambar harus JPG, PNG, atau WEBP.',
             'image.max' => 'Ukuran gambar maksimal 2MB.',
         ], [
             'category_name' => 'kategori',
@@ -101,7 +104,6 @@ class AdminProductController extends Controller
             'category_name' => 'nullable|string',
             'price' => 'required|numeric|min:0|max:99999999',
             'description' => 'nullable|string|max:1000',
-            'stock' => 'nullable|integer|min:0|max:100000',
             'min_stock' => 'nullable|integer|min:0|max:100000',
             'badge' => 'nullable|in:best_seller,baru,pedas',
             'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -125,10 +127,7 @@ class AdminProductController extends Controller
                 ?? strtoupper($validated['category_name']);
         }
 
-        if ($request->has('stock')) {
-            $data['stock'] = $validated['stock'];
-            $data['available'] = $validated['stock'] > 0;
-        }
+        // Stok tidak diubah dari edit produk; perubahan stok hanya lewat Manage Stock.
 
         // Upload gambar baru (hapus gambar lama di storage jika ada)
         if ($request->hasFile('image')) {
