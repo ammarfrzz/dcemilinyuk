@@ -203,10 +203,20 @@ class Product extends Model
         return (int) ($this->attributes['min_stock'] ?? 10);
     }
 
-    /** True kalau stok menipis (kurang dari min_stock) dan masih tersedia. */
+    protected static function booted(): void
+    {
+        static::saving(function (Product $product) {
+            // Stok habis otomatis menandai produk tidak tersedia untuk dipesan.
+            if ($product->stock <= 0) {
+                $product->available = false;
+            }
+        });
+    }
+
+    /** True kalau stok menipis (masih ada dan mencapai ambang minimum). */
     public function getIsLowStockAttribute(): bool
     {
-        return $this->stock <= $this->min_stock;
+        return $this->stock > 0 && $this->stock <= $this->min_stock;
     }
 
     /** Label status inventaris untuk halaman admin Manage Stock. */
@@ -234,7 +244,7 @@ class Product extends Model
             return 'Habis';
         }
 
-        return $this->is_low_stock ? 'Stok Menipis' : 'Tersedia';
+        return $this->is_low_stock ? 'Menipis' : 'Tersedia';
     }
 
     public function getStatusClassAttribute(): string

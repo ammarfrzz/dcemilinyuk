@@ -137,6 +137,61 @@ class AdminProductManagementTest extends TestCase
         Storage::disk('public')->assertExists(str_replace('storage/', '', $product->image_path));
     }
 
+    public function test_admin_can_update_and_remove_product_image(): void
+    {
+        Storage::fake('public');
+
+        $product = Product::factory()->create();
+
+        $this->actingAs($this->admin())->put(route('admin.products.update', $product->id), [
+            'name' => $product->name,
+            'price' => $product->price,
+            'image' => UploadedFile::fake()->image('baru.webp'),
+        ])->assertRedirect(route('admin.products.index'));
+
+        $imagePath = $product->fresh()->image_path;
+        $this->assertNotNull($imagePath);
+        $this->assertStringStartsWith('storage/products/', $imagePath);
+
+        $this->actingAs($this->admin())->put(route('admin.products.update', $product->id), [
+            'name' => $product->name,
+            'price' => $product->price,
+            'remove_image' => 1,
+        ])->assertRedirect(route('admin.products.index'));
+
+        $this->assertNull($product->fresh()->image_path);
+        Storage::disk('public')->assertMissing(str_replace('storage/', '', $imagePath));
+    }
+
+    public function test_edit_product_cannot_change_stock(): void
+    {
+        $product = Product::factory()->create(['stock' => 20, 'min_stock' => 10, 'available' => true]);
+
+        $this->actingAs($this->admin())->put(route('admin.products.update', $product->id), [
+            'name' => $product->name,
+            'price' => $product->price,
+            'stock' => 0,
+            'min_stock' => 10,
+        ])->assertRedirect(route('admin.products.index'));
+
+        $product->refresh();
+        $this->assertSame(20, $product->stock);
+        $this->assertTrue($product->available);
+    }
+
+    public function test_stock_changes_automatically_update_product_status(): void
+    {
+        $product = Product::factory()->create(['stock' => 20, 'min_stock' => 10, 'available' => true]);
+
+        $product->update(['stock' => 10, 'min_stock' => 10]);
+        $this->assertSame('Menipis', $product->fresh()->status_label);
+        $this->assertTrue($product->fresh()->available);
+
+        $product->update(['stock' => 0, 'min_stock' => 10]);
+        $this->assertSame('Habis', $product->fresh()->status_label);
+        $this->assertFalse($product->fresh()->available);
+    }
+
     public function test_upload_rejects_files_over_2mb(): void
     {
         Storage::fake('public');

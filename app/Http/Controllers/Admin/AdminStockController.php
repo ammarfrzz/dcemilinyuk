@@ -40,8 +40,7 @@ class AdminStockController extends Controller
 
         $products = $query->orderByRaw('CASE WHEN stock <= 0 THEN 0 WHEN stock <= min_stock THEN 1 ELSE 2 END')
             ->orderBy('name')
-            ->paginate(10)
-            ->withQueryString();
+            ->get();
 
         $categories = Category::active()->ordered()->get();
 

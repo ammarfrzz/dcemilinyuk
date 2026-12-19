@@ -59,6 +59,7 @@ Route::prefix('admin')->middleware('admin.auth')->name('admin.')->group(function
     Route::get('/orders', [AdminOrderController::class, 'index']); // Alias
     Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::delete('/orders/{id}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
 
     // 3. Manage Produk
     Route::get('/manage-produk', [AdminProductController::class, 'index'])->name('products.index');
@@ -80,13 +81,13 @@ Route::prefix('admin')->middleware('admin.auth')->name('admin.')->group(function
     Route::post('/stock/{id}/restock', [AdminStockController::class, 'restock'])->name('stock.restock');
     Route::put('/stock/{id}', [AdminStockController::class, 'update'])->name('stock.update');
 
-    // 6. Manage Pengaturan Toko
-    Route::get('/manage-pengaturan', [AdminSettingController::class, 'index'])->name('settings.index');
-    Route::put('/manage-pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
-
-    // 7. Kelola Pengguna (khusus Super Admin)
+    // 6. Pengaturan Toko & 7. Kelola Pengguna (khusus Super Admin)
     Route::middleware('superadmin')->group(function () {
+        Route::get('/manage-pengaturan', [AdminSettingController::class, 'index'])->name('settings.index');
+        Route::put('/manage-pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
+
         Route::get('/manage-pengguna', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('/manage-pengguna/{id}', [AdminUserController::class, 'show'])->name('users.show');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::put('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');
         Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');

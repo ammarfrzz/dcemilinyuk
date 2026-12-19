@@ -15,10 +15,6 @@
                     <div class="stat-pill-title">TOTAL KATEGORI</div>
                     <div class="stat-pill-num">{{ $totalCount }} Kategori</div>
                 </div>
-                <div class="stat-pill-box">
-                    <div class="stat-pill-title">KATEGORI AKTIF</div>
-                    <div class="stat-pill-num green">{{ $activeCount }} Aktif</div>
-                </div>
             </div>
         </div>
     </div>
@@ -40,7 +36,6 @@
         @forelse ($categories as $category)
             <div class="category-card">
                 <div>
-                    <span class="cat-code-badge">{{ $category->code }}</span>
                     <h3 class="cat-title">{{ $category->name }}</h3>
                     <p class="cat-desc">{{ $category->description }}</p>
                 </div>
@@ -48,12 +43,22 @@
                     <span class="badge {{ $category->is_active ? 'badge-success' : 'badge-secondary' }}">
                         {{ $category->is_active ? 'Aktif' : 'Non-aktif' }}
                     </span>
-                    <button type="button" 
-                            class="btn-icon-edit" 
-                            title="Edit Kategori"
-                            onclick="openEditCategoryModal({{ json_encode($category) }})">
-                        <i class="fa-solid fa-pencil"></i>
-                    </button>
+                    <div class="product-action-buttons">
+                        <button type="button"
+                                class="btn-icon-edit"
+                                title="Edit Kategori"
+                                aria-label="Edit Kategori {{ $category->name }}"
+                                onclick="openEditCategoryModal({{ json_encode($category) }})">
+                            <i class="fa-solid fa-pencil"></i>
+                        </button>
+                        <button type="button"
+                                class="btn-icon-delete"
+                                title="Hapus Kategori"
+                                aria-label="Hapus Kategori {{ $category->name }}"
+                                onclick="openDeleteCategoryModal({{ $category->id }}, {{ json_encode($category->name) }})">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         @empty
@@ -133,6 +138,35 @@
             </form>
         </div>
     </div>
+
+    {{-- Modal Hapus Kategori --}}
+    <div class="modal-backdrop" id="modalDeleteCategory">
+        <div class="modal-box" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Hapus Kategori</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalDeleteCategory')">&times;</button>
+            </div>
+            <form id="formDeleteCategory" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="modal-body">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background-color: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+                        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">
+                            Apakah Anda yakin ingin menghapus kategori <strong id="deleteCategoryName" style="color: #0f172a;"></strong>?
+                            <br><span style="color: #dc2626; font-size: 13px;">Tindakan ini tidak dapat dibatalkan.</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalDeleteCategory')">Batal</button>
+                    <button type="submit" class="btn-danger">Hapus Kategori</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
@@ -143,6 +177,12 @@
         document.getElementById('edit_cat_active').checked = !!category.is_active;
         document.getElementById('formEditCategory').action = `/admin/categories/${category.id}`;
         openModal('modalEditCategory');
+    }
+
+    function openDeleteCategoryModal(categoryId, categoryName) {
+        document.getElementById('deleteCategoryName').textContent = categoryName;
+        document.getElementById('formDeleteCategory').action = `/admin/categories/${categoryId}`;
+        openModal('modalDeleteCategory');
     }
 </script>
 @endpush

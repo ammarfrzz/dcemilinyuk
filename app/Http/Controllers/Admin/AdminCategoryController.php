@@ -13,7 +13,8 @@ class AdminCategoryController extends Controller
 {
     public function index()
     {
-        // Pastikan kategori dasar selalu ada (dari metadata hardcoded) lalu ambil yang aktif.
+        // Isi kategori dasar hanya saat tabel masih kosong (instalasi baru).
+        // Kategori yang sudah ada tidak dibuat ulang agar penghapusan tetap berlaku.
         $this->ensureDefaultCategoriesExist();
 
         $categories = Category::withCount('products')->orderBy('sort_order')->orderBy('name')->get();
@@ -95,10 +96,14 @@ class AdminCategoryController extends Controller
     }
 
     /**
-     * Buat kategori dasar dari metadata hardcoded bila belum ada di database.
+     * Buat kategori dasar dari metadata hardcoded bila tabel kategori masih kosong.
      */
     private function ensureDefaultCategoriesExist(): void
     {
+        if (Category::exists()) {
+            return;
+        }
+
         foreach (Product::CATEGORIES as $code => $meta) {
             Category::firstOrCreate(
                 ['code' => $code],

@@ -15,7 +15,7 @@ class AdminUserController extends Controller
 {
     public function index(Request $request)
     {
-        $query = User::query();
+        $query = User::query()->whereIn('role', [User::ROLE_ADMIN, User::ROLE_SUPERADMIN]);
 
         if ($request->filled('role') && $request->role !== 'Semua') {
             $query->where('role', $request->role);
@@ -49,13 +49,20 @@ class AdminUserController extends Controller
         return view('admin.users.index', compact('users', 'summary'));
     }
 
+    public function show($id)
+    {
+        $user = User::findOrFail($id);
+
+        return view('admin.users.show', compact('user'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:25'],
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_SUPERADMIN, User::ROLE_USER])],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_SUPERADMIN])],
             'password' => ['required', 'confirmed', Password::min(8)],
             'address' => ['nullable', 'string', 'max:500'],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
@@ -89,7 +96,7 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:25'],
-            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_SUPERADMIN, User::ROLE_USER])],
+            'role' => ['required', Rule::in([User::ROLE_ADMIN, User::ROLE_SUPERADMIN])],
             'password' => ['nullable', 'confirmed', Password::min(8)],
             'address' => ['nullable', 'string', 'max:500'],
             'is_active' => ['nullable', 'boolean'],

@@ -78,7 +78,7 @@ class ProductTest extends TestCase
     public function test_status_label_reflects_availability(): void
     {
         $this->assertSame('Tersedia', (new Product(['available' => true, 'stock' => 50, 'min_stock' => 10]))->status_label);
-        $this->assertSame('Stok Menipis', (new Product(['available' => true, 'stock' => 2, 'min_stock' => 10]))->status_label);
+        $this->assertSame('Menipis', (new Product(['available' => true, 'stock' => 2, 'min_stock' => 10]))->status_label);
         $this->assertSame('Habis', (new Product(['available' => false, 'stock' => 50, 'min_stock' => 10]))->status_label);
         $this->assertSame('Habis', (new Product(['available' => true, 'stock' => 0, 'min_stock' => 10]))->status_label);
     }

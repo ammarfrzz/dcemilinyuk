@@ -21,7 +21,6 @@
     <div class="form-group">
         <label class="form-label" for="user_role">Role</label>
         <select name="role" id="user_role" class="form-select-full" required>
-            <option value="user">Pelanggan</option>
             <option value="admin">Admin</option>
             <option value="superadmin">Super Admin</option>
         </select>

@@ -13,49 +13,18 @@
         </button>
     </div>
 
-    <div class="metric-cards-grid">
-        <div class="metric-card">
-            <div class="metric-meta">
-                <div class="metric-label">TOTAL PENGGUNA</div>
-                <div class="metric-value">{{ $summary['total'] }}</div>
-            </div>
-            <div class="metric-icon-circle"><i class="fa-solid fa-users"></i></div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-meta">
-                <div class="metric-label">ADMIN</div>
-                <div class="metric-value">{{ $summary['admins'] }}</div>
-            </div>
-            <div class="metric-icon-circle"><i class="fa-solid fa-user-shield"></i></div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-meta">
-                <div class="metric-label">PELANGGAN</div>
-                <div class="metric-value">{{ $summary['customers'] }}</div>
-            </div>
-            <div class="metric-icon-circle"><i class="fa-solid fa-basket-shopping"></i></div>
-        </div>
-        <div class="metric-card">
-            <div class="metric-meta">
-                <div class="metric-label">NONAKTIF</div>
-                <div class="metric-value">{{ $summary['inactive'] }}</div>
-            </div>
-            <div class="metric-icon-circle"><i class="fa-solid fa-user-slash"></i></div>
-        </div>
-    </div>
-
     <div class="content-card">
         <div class="content-card-header">
             <h2 class="card-title">Daftar Pengguna</h2>
         </div>
 
         <form method="GET" class="table-responsive">
-            <div class="form-row-2" style="padding: 0 20px 16px;">
+            <div class="user-filter-row" style="padding: 0 20px 16px;">
                 <input type="text" name="search" class="form-input" placeholder="Cari nama / email / no. HP..."
                        value="{{ request('search') }}">
                 <select name="role" class="form-select-full">
                     <option value="Semua">Semua Role</option>
-                    @foreach(['superadmin' => 'Super Admin', 'admin' => 'Admin', 'user' => 'Pelanggan'] as $key => $label)
+                    @foreach(['superadmin' => 'Super Admin', 'admin' => 'Admin'] as $key => $label)
                         <option value="{{ $key }}" {{ request('role') === $key ? 'selected' : '' }}>{{ $label }}</option>
                     @endforeach
                 </select>
@@ -83,7 +52,10 @@
                 <tbody>
                     @forelse ($users as $user)
                         <tr>
-                            <td class="text-bold">{{ $user->name }}</td>
+                            <td>
+                                <div class="text-bold">{{ $user->name }}</div>
+                                <a href="{{ route('admin.users.show', $user->id) }}" class="btn-detail-order">Detail Pengguna</a>
+                            </td>
                             <td>{{ $user->email }}</td>
                             <td>
                                 <span class="badge {{ $user->isSuperAdmin() ? 'badge-info' : ($user->isAdmin() ? 'badge-warning' : 'badge-secondary') }}">
@@ -95,29 +67,35 @@
                                     {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
-                            <td>{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
+                            <td>{{ $user->last_login_at ? $user->last_login_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</td>
                             <td style="text-align: center;">
-                                <button type="button" class="btn-orange-sm"
-                                        data-user-id="{{ $user->id }}"
-                                        data-user-name="{{ $user->name }}"
-                                        data-user-email="{{ $user->email }}"
-                                        data-user-phone="{{ $user->phone }}"
-                                        data-user-address="{{ $user->address }}"
-                                        data-user-role="{{ $user->role }}"
-                                        data-user-active="{{ $user->is_active ? 1 : 0 }}"
-                                        onclick="editUser(this)">
-                                    Edit
-                                </button>
-                                @if(auth()->id() !== $user->id)
-                                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-red-sm"
-                                                onclick="return confirm('Hapus pengguna {{ $user->name }}?')">
-                                            Hapus
-                                        </button>
-                                    </form>
-                                @endif
+                                <div class="product-action-buttons">
+                                    <button type="button" class="btn-icon-edit"
+                                            title="Edit Pengguna"
+                                            aria-label="Edit Pengguna {{ $user->name }}"
+                                            data-user-id="{{ $user->id }}"
+                                            data-user-name="{{ $user->name }}"
+                                            data-user-email="{{ $user->email }}"
+                                            data-user-phone="{{ $user->phone }}"
+                                            data-user-address="{{ $user->address }}"
+                                            data-user-role="{{ $user->role }}"
+                                            data-user-active="{{ $user->is_active ? 1 : 0 }}"
+                                            onclick="editUser(this)">
+                                        <i class="fa-solid fa-pencil"></i>
+                                    </button>
+                                    @if(auth()->id() !== $user->id)
+                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display: inline; margin: 0;">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" class="btn-icon-delete"
+                                                    title="Hapus Pengguna"
+                                                    aria-label="Hapus Pengguna {{ $user->name }}"
+                                                    onclick="openDeleteUserModal({{ $user->id }}, {{ json_encode($user->name) }})">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
@@ -169,7 +147,54 @@
                 @csrf
                 @method('PUT')
                 <div class="modal-body">
-                    @include('admin.users.partials.form', ['user' => null])
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="edit_user_name">Nama Lengkap</label>
+                            <input type="text" name="name" id="edit_user_name" class="form-input" required maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit_user_email">Email</label>
+                            <input type="email" name="email" id="edit_user_email" class="form-input" required maxlength="150">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="edit_user_phone">Nomor HP</label>
+                            <input type="text" name="phone" id="edit_user_phone" class="form-input" maxlength="25">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit_user_role">Role</label>
+                            <select name="role" id="edit_user_role" class="form-select-full" required>
+                                <option value="admin">Admin</option>
+                                <option value="superadmin">Super Admin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit_user_address">Alamat</label>
+                        <textarea name="address" id="edit_user_address" class="form-textarea" rows="2" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="edit_user_password">Password Baru</label>
+                            <input type="password" name="password" id="edit_user_password" class="form-input" minlength="8">
+                            <small style="color:#94a3b8; font-size:12px;">Kosongkan jika tidak ingin mengubah password.</small>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit_user_password_confirmation">Konfirmasi Password</label>
+                            <input type="password" name="password_confirmation" id="edit_user_password_confirmation" class="form-input" minlength="8">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#334155;">
+                            <input type="checkbox" name="is_active" id="edit_user_active" value="1" style="width:16px; height:16px;">
+                            Akun aktif (bisa login)
+                        </label>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-secondary" onclick="closeModal('modalEditUser')">Batal</button>
@@ -178,9 +203,38 @@
             </form>
         </div>
     </div>
+
+    {{-- Modal Hapus Pengguna --}}
+    <div class="modal-backdrop" id="modalDeleteUser">
+        <div class="modal-box" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Hapus Pengguna</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalDeleteUser')">&times;</button>
+            </div>
+            <form id="formDeleteUser" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="modal-body">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background-color: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+                        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">
+                            Apakah Anda yakin ingin menghapus pengguna <strong id="deleteUserName" style="color: #0f172a;"></strong>?
+                            <br><span style="color: #dc2626; font-size: 13px;">Tindakan ini tidak dapat dibatalkan.</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalDeleteUser')">Batal</button>
+                    <button type="submit" class="btn-danger">Hapus Pengguna</button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
         function editUser(button) {
             const d = button.dataset;
@@ -191,12 +245,18 @@
             form.querySelector('[name="email"]').value = d.userEmail ?? '';
             form.querySelector('[name="phone"]').value = d.userPhone ?? '';
             form.querySelector('[name="address"]').value = d.userAddress ?? '';
-            form.querySelector('[name="role"]').value = d.userRole || 'user';
+            form.querySelector('[name="role"]').value = d.userRole || 'admin';
             form.querySelector('[name="is_active"]').checked = d.userActive === '1';
             form.querySelector('[name="password"]').value = '';
             form.querySelector('[name="password_confirmation"]').value = '';
 
             openModal('modalEditUser');
         }
+
+        function openDeleteUserModal(userId, userName) {
+            document.getElementById('deleteUserName').textContent = userName;
+            document.getElementById('formDeleteUser').action = `/admin/users/${userId}`;
+            openModal('modalDeleteUser');
+        }
     </script>
-@endsection
+@endpush

@@ -8,9 +8,9 @@
 <nav class="navbar" id="navbar">
     <div class="container navbar__inner">
         <a href="{{ route('home') }}#hero" class="navbar-brand" data-scroll-to="hero">
-            <img src="{{ asset('favicon.svg') }}" alt="{{ config('dcemilinyuk.brand') }} logo"
+            <img src="{{ asset('favicon.svg') }}" alt="{{ \App\Models\Setting::get('brand_name', config('dcemilinyuk.brand')) }} logo"
                  class="navbar-brand__logo" width="32" height="32">
-            <span>{{ config('dcemilinyuk.brand') }}</span>
+            <span>{{ \App\Models\Setting::get('brand_name', config('dcemilinyuk.brand')) }}</span>
         </a>
 
         <div class="nav-links" id="nav-links">

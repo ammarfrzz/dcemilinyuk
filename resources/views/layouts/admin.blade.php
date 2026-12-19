@@ -25,9 +25,7 @@
     {{-- Mobile Top Navigation --}}
     <div class="mobile-topbar">
         <div class="admin-logo" style="margin-bottom: 0;">
-            <div class="logo-icon-box">
-                <i class="fa-solid fa-snowflake"></i>
-            </div>
+            <img src="{{ asset('favicon.svg') }}" alt="D'Cemilinyuk logo" class="admin-logo__img" width="32" height="32">
             <div class="logo-text">D'Cemilin<span>Yuk</span></div>
         </div>
         <button class="btn-menu-toggle" id="btnToggleSidebar" aria-label="Toggle Menu">
@@ -41,9 +39,7 @@
             <div class="sidebar-top">
                 {{-- Brand Header --}}
                 <a href="{{ route('admin.dashboard') }}" class="admin-logo">
-                    <div class="logo-icon-box">
-                        <i class="fa-solid fa-snowflake"></i>
-                    </div>
+                    <img src="{{ asset('favicon.svg') }}" alt="D'Cemilinyuk logo" class="admin-logo__img" width="32" height="32">
                     <div class="logo-text">D'Cemilin<span>Yuk</span></div>
                 </a>
 
@@ -84,12 +80,14 @@
                         <span>Manage Stock</span>
                     </a>
 
-                    {{-- 6. Manage Pengaturan --}}
-                    <a href="{{ route('admin.settings.index') }}" 
-                       class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
-                        <i class="fa-solid fa-gear"></i>
-                        <span>Pengaturan Toko</span>
-                    </a>
+                    {{-- 6. Manage Pengaturan (Super Admin) --}}
+                    @if(auth()->user()?->isSuperAdmin())
+                        <a href="{{ route('admin.settings.index') }}" 
+                           class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}">
+                            <i class="fa-solid fa-gear"></i>
+                            <span>Pengaturan Toko</span>
+                        </a>
+                    @endif
 
                     {{-- 7. Kelola Pengguna (Super Admin) --}}
                     @if(auth()->user()?->isSuperAdmin())
@@ -104,18 +102,14 @@
 
             {{-- Bottom Admin User Profile --}}
             <div class="sidebar-footer">
-                <div class="user-meta-label">Logged in as {{ auth()->user()?->role_label ?? 'Admin' }}</div>
                 <div class="user-profile-row">
                     <div class="user-info">
                         <div class="user-name">{{ auth()->user()?->name ?? 'Admin' }}</div>
                         <div class="user-email">{{ auth()->user()?->email ?? '-' }}</div>
                     </div>
-                    <form action="{{ route('admin.logout') }}" method="POST" style="margin: 0;">
-                        @csrf
-                        <button type="submit" class="btn-logout-icon" title="Keluar / Logout" onclick="return confirm('Apakah Anda yakin ingin keluar?')">
-                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                        </button>
-                    </form>
+                    <button type="button" class="btn-logout-icon" title="Keluar / Logout" onclick="openModal('modalLogout')">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </button>
                 </div>
             </div>
         </aside>
@@ -144,12 +138,53 @@
                 </div>
             @endif
 
+            @if($errors->any())
+                <div class="alert-box alert-danger">
+                    <i class="fa-solid fa-circle-exclamation"></i>
+                    <div>
+                        <strong>Data gagal disimpan:</strong>
+                        <ul style="margin: 6px 0 0; padding-left: 18px;">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            @endif
+
             @yield('content')
         </main>
     </div>
 
     {{-- Modals placeholder --}}
     @yield('modals')
+
+    {{-- Modal Konfirmasi Logout --}}
+    <div class="modal-backdrop" id="modalLogout">
+        <div class="modal-box" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Keluar dari Akun</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalLogout')">&times;</button>
+            </div>
+            <form action="{{ route('admin.logout') }}" method="POST" style="margin: 0;">
+                @csrf
+                <div class="modal-body">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background-color: #fff7ed; color: #ff6a00; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        </div>
+                        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">
+                            Apakah Anda yakin ingin keluar dari akun <strong style="color: #0f172a;">{{ auth()->user()?->name ?? 'Admin' }}</strong>?
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalLogout')">Batal</button>
+                    <button type="submit" class="btn-danger">Keluar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     {{-- Core Admin JS --}}
     <script>

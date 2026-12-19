@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
@@ -28,46 +28,23 @@ class AdminDashboardController extends Controller
         $totalOrders = $orderCountQuery($startOfMonth, $now);
         $lastMonthOrders = $orderCountQuery($startOfLastMonth, $endOfLastMonth);
 
-        // Pelanggan unik bulan ini vs bulan lalu (proxy untuk "kunjungan")
-        $totalVisits = Order::whereNotNull('customer_email')
-            ->whereBetween('order_date', [$startOfMonth, $now])
-            ->distinct('customer_email')
-            ->count('customer_email');
-        $lastMonthVisits = Order::whereNotNull('customer_email')
-            ->whereBetween('order_date', [$startOfLastMonth, $endOfLastMonth])
-            ->distinct('customer_email')
-            ->count('customer_email');
-
         $stats = [
             'total_income' => 'Rp '.number_format($totalIncome, 0, ',', '.'),
             'income_change' => self::percentageChange($lastMonthIncome, $totalIncome),
             'total_orders' => number_format($totalOrders, 0, ',', '.'),
             'orders_change' => self::percentageChange($lastMonthOrders, $totalOrders),
-            'total_visits' => number_format($totalVisits, 0, ',', '.'),
-            'visits_change' => self::percentageChange($lastMonthVisits, $totalVisits),
-        ];
-
-        $recentOrders = Order::with('items')->orderByDesc('order_date')->orderByDesc('id')->limit(5)->get();
-
-        $summary = [
-            'total_products' => Product::count(),
-            'low_stock' => Product::whereColumn('stock', '<=', 'min_stock')->count(),
-            'out_of_stock' => Product::where('stock', '<=', 0)->orWhere('available', false)->count(),
-            'total_customers' => User::where('role', User::ROLE_USER)->count(),
             'pending_orders' => Order::whereIn('status', ['Menunggu Pembayaran', 'Diproses'])->count(),
+            'low_stock' => Product::whereColumn('stock', '<=', 'min_stock')->count(),
         ];
 
-        $topProducts = Product::orderByDesc('sold')->limit(5)->get(['id', 'name', 'sold', 'price', 'category']);
+        $revenueCharts = [
+            'daily' => self::dailyRevenueChart(),
+            'weekly' => self::weeklyRevenueChart(),
+            'monthly' => self::monthlyRevenueChart(),
+            'yearly' => self::yearlyRevenueChart(),
+        ];
 
-        $revenueChart = self::monthlyRevenueChart();
-
-        return view('admin.dashboard', compact(
-            'stats',
-            'recentOrders',
-            'summary',
-            'topProducts',
-            'revenueChart'
-        ));
+        return view('admin.dashboard', compact('stats', 'revenueCharts'));
     }
 
     /**
@@ -85,28 +62,121 @@ class AdminDashboardController extends Controller
     }
 
     /**
-     * Data pendapatan 6 bulan terakhir untuk grafik dashboard.
+     * Data pendapatan 7 hari terakhir.
+     */
+    protected static function dailyRevenueChart(): array
+    {
+        $start = now()->copy()->subDays(6)->startOfDay();
+        $isSqlite = DB::getDriverName() === 'sqlite';
+        $periodExpr = $isSqlite ? "strftime('%Y-%m-%d', order_date)" : "DATE_FORMAT(order_date, '%Y-%m-%d')";
+
+        $rows = Order::where('status', '!=', 'Dibatalkan')
+            ->where('order_date', '>=', $start)
+            ->selectRaw("{$periodExpr} AS period, SUM(total_amount) AS total")
+            ->groupBy('period')
+            ->pluck('total', 'period');
+
+        $chart = [];
+        for ($i = 0; $i < 7; $i++) {
+            $day = $start->copy()->addDays($i);
+            $key = $day->format('Y-m-d');
+            $chart[] = [
+                'label' => $day->translatedFormat('d M'),
+                'total' => (int) ($rows[$key] ?? 0),
+            ];
+        }
+
+        return $chart;
+    }
+
+    /**
+     * Data pendapatan 8 minggu terakhir.
+     */
+    protected static function weeklyRevenueChart(): array
+    {
+        $start = now()->copy()->subWeeks(7)->startOfWeek();
+        $orders = Order::where('status', '!=', 'Dibatalkan')
+            ->where('order_date', '>=', $start)
+            ->get(['order_date', 'total_amount']);
+
+        $buckets = [];
+        foreach ($orders as $order) {
+            if (! $order->order_date) {
+                continue;
+            }
+            $weekKey = $order->order_date->copy()->startOfWeek()->format('Y-m-d');
+            $buckets[$weekKey] = ($buckets[$weekKey] ?? 0) + (int) $order->total_amount;
+        }
+
+        $chart = [];
+        for ($i = 0; $i < 8; $i++) {
+            $weekStart = $start->copy()->addWeeks($i);
+            $key = $weekStart->format('Y-m-d');
+            $chart[] = [
+                'label' => $weekStart->translatedFormat('d M'),
+                'total' => (int) ($buckets[$key] ?? 0),
+            ];
+        }
+
+        return $chart;
+    }
+
+    /**
+     * Data pendapatan 12 bulan terakhir.
      *
      * @return array<int, array{label: string, total: int}>
      */
     protected static function monthlyRevenueChart(): array
     {
-        $start = now()->copy()->subMonths(5)->startOfMonth();
+        $start = now()->copy()->subMonths(11)->startOfMonth();
+
+        $periodExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', order_date)"
+            : "DATE_FORMAT(order_date, '%Y-%m')";
 
         $rows = Order::where('status', '!=', 'Dibatalkan')
             ->where('order_date', '>=', $start)
-            ->selectRaw("strftime('%Y-%m', order_date) AS period, SUM(total_amount) AS total")
+            ->selectRaw("{$periodExpr} AS period, SUM(total_amount) AS total")
             ->groupBy('period')
             ->pluck('total', 'period');
 
         $chart = [];
 
-        for ($i = 0; $i < 6; $i++) {
+        for ($i = 0; $i < 12; $i++) {
             $month = $start->copy()->addMonths($i);
             $key = $month->format('Y-m');
 
             $chart[] = [
                 'label' => $month->translatedFormat('M Y'),
+                'total' => (int) ($rows[$key] ?? 0),
+            ];
+        }
+
+        return $chart;
+    }
+
+    /**
+     * Data pendapatan 5 tahun terakhir.
+     */
+    protected static function yearlyRevenueChart(): array
+    {
+        $start = now()->copy()->subYears(4)->startOfYear();
+        $periodExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y', order_date)"
+            : "DATE_FORMAT(order_date, '%Y')";
+
+        $rows = Order::where('status', '!=', 'Dibatalkan')
+            ->where('order_date', '>=', $start)
+            ->selectRaw("{$periodExpr} AS period, SUM(total_amount) AS total")
+            ->groupBy('period')
+            ->pluck('total', 'period');
+
+        $chart = [];
+        for ($i = 0; $i < 5; $i++) {
+            $year = $start->copy()->addYears($i);
+            $key = $year->format('Y');
+            $chart[] = [
+                'label' => $key,
                 'total' => (int) ($rows[$key] ?? 0),
             ];
         }

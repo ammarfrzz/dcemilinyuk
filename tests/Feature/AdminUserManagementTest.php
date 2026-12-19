@@ -25,6 +25,26 @@ class AdminUserManagementTest extends TestCase
             ->assertViewHas('summary');
     }
 
+    public function test_superadmin_can_view_user_detail(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($this->superAdmin())
+            ->get(route('admin.users.show', $user->id))
+            ->assertOk()
+            ->assertSee($user->name)
+            ->assertSee($user->email);
+    }
+
+    public function test_regular_admin_cannot_view_user_detail(): void
+    {
+        $user = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.users.show', $user->id))
+            ->assertForbidden();
+    }
+
     public function test_regular_admin_cannot_access_user_management(): void
     {
         $this->actingAs(User::factory()->admin()->create())
