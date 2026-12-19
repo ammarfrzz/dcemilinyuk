@@ -14,78 +14,21 @@ import {
   initClipReveal,
   initGalleryReveal,
 } from './scroll-reveal'
-import { initOrderModal } from './order-modal'
+import { initCart } from './cart'
 
 gsap.registerPlugin(ScrollTrigger)
 
 /* ============================================
-   Preloader — counter 000-100 + curtain reveal
-   Hanya dijalankan pada kunjungan pertama customer di sesi ini
-   ============================================ */
-function initPreloader(onComplete) {
-  const container = document.getElementById('preloader')
-  const counterEl = document.getElementById('preloader-counter')
-  if (!container || !counterEl) {
-    onComplete()
-    return
-  }
-
-  // Jika customer sudah pernah melihat loading screen di sesi ini (misal kembali dari checkout)
-  if (sessionStorage.getItem('dc_has_seen_preloader')) {
-    container.style.display = 'none'
-    onComplete()
-    return
-  }
-
-  const duration = 2500
-  const steps = 100
-  const interval = duration / steps
-  let current = 0
-  let hasCompleted = false
-
-  const finish = () => {
-    if (hasCompleted) return
-    hasCompleted = true
-    try {
-      sessionStorage.setItem('dc_has_seen_preloader', 'true')
-    } catch (e) {
-      // Ignore sessionStorage quota / private browsing errors
-    }
-    setTimeout(() => {
-      gsap.to(container, {
-        yPercent: -100,
-        duration: 0.8,
-        ease: 'power4.inOut',
-        onComplete,
-      })
-    }, 300)
-  }
-
-  const timer = setInterval(() => {
-    current++
-    counterEl.textContent = String(current).padStart(3, '0')
-    if (current >= steps) {
-      clearInterval(timer)
-      finish()
-    }
-  }, interval)
-
-  // Safety: jangan pernah biarkan preloader menggantung
-  setTimeout(finish, duration + 1000)
-}
-
-/* ============================================
-   Navigation — scrolled state, sliding active indicator,
-   mobile menu, smooth scroll & real-time scrollspy
+   Navigation — scrolled state, mobile menu, smooth scroll
    ============================================ */
 function initNavigation(lenis) {
   const navbar = document.getElementById('navbar')
   const toggle = document.getElementById('mobile-toggle')
   const mobileMenu = document.getElementById('mobile-menu')
-  const navLinksContainer = document.getElementById('nav-links')
-  const indicator = document.getElementById('nav-indicator')
-  const desktopLinks = document.querySelectorAll('.nav-links a[data-section]')
-  const mobileLinks = document.querySelectorAll('.mobile-menu a[data-section]')
+  const navDropdown = document.getElementById('nav-dropdown')
+  const navDropdownTrigger = navDropdown?.querySelector('.nav-dropdown__trigger')
+  const mobileDropdown = document.getElementById('mobile-dropdown')
+  const mobileDropdownTrigger = mobileDropdown?.querySelector('.mobile-dropdown__trigger')
 
   // Scroll blur effect
   const updateScrolledState = () => {
@@ -96,138 +39,47 @@ function initNavigation(lenis) {
   window.addEventListener('scroll', updateScrolledState, { passive: true })
   updateScrolledState()
 
-  // Sliding indicator positioning
-  function moveIndicatorToLink(link) {
-    if (!indicator || !navLinksContainer) return
-    if (!link) {
-      indicator.style.opacity = '0'
-      return
-    }
-    const containerRect = navLinksContainer.getBoundingClientRect()
-    const linkRect = link.getBoundingClientRect()
-    const left = linkRect.left - containerRect.left
-    const width = linkRect.width
-
-    indicator.style.opacity = '1'
-    indicator.style.transform = `translateX(${left}px)`
-    indicator.style.width = `${width}px`
+  // Desktop dropdown ("Lainnya")
+  function setDesktopDropdown(open) {
+    if (!navDropdown || !navDropdownTrigger) return
+    navDropdown.classList.toggle('is-open', open)
+    navDropdownTrigger.setAttribute('aria-expanded', open ? 'true' : 'false')
   }
 
-  // Active section mapping (ordered from top to bottom)
-  const sectionMap = [
-    { id: 'hero', nav: 'hero' },
-    { id: 'about', nav: 'about' },
-    { id: 'peel', nav: 'peel' },
-    { id: 'howto', nav: 'howto' },
-    { id: 'categories', nav: 'categories' },
-    { id: 'featured', nav: 'products' }, // Makanan terlaris -> Produk
-    { id: 'products', nav: 'products' },
-    { id: 'gallery', nav: 'gallery' },
-    { id: 'testimonials', nav: 'gallery' }, // Testimoni -> Galeri
-    { id: 'contact', nav: 'contact' },
-  ]
-
-  let currentActiveNav = null
-  let isHovering = false
-
-  function setActiveNav(navId, forceMove = false) {
-    if (currentActiveNav === navId && !forceMove) return
-    currentActiveNav = navId
-
-    let activeEl = null
-    desktopLinks.forEach((link) => {
-      const match = link.dataset.section === navId
-      link.classList.toggle('active', match)
-      if (match) activeEl = link
+  if (navDropdown && navDropdownTrigger) {
+    navDropdownTrigger.addEventListener('click', (e) => {
+      e.stopPropagation()
+      setDesktopDropdown(!navDropdown.classList.contains('is-open'))
     })
 
-    mobileLinks.forEach((link) => {
-      link.classList.toggle('active', link.dataset.section === navId)
+    navDropdown.addEventListener('mouseenter', () => setDesktopDropdown(true))
+    navDropdown.addEventListener('mouseleave', () => setDesktopDropdown(false))
+
+    navDropdown.querySelectorAll('a').forEach((item) => {
+      item.addEventListener('click', () => setDesktopDropdown(false))
     })
 
-    if (!isHovering && activeEl) {
-      moveIndicatorToLink(activeEl)
-    }
-  }
-
-  // Real-time scroll spy calculation
-  function calculateActiveSection() {
-    const scrollY = window.scrollY
-    const viewportHeight = window.innerHeight
-    const docHeight = document.documentElement.scrollHeight
-
-    // 1. Bottom of page -> contact
-    if (scrollY + viewportHeight >= docHeight - 80) {
-      return 'contact'
-    }
-
-    // 2. Very top of page -> hero
-    if (scrollY < 120) {
-      return 'hero'
-    }
-
-    // 3. Scan sections from bottom to top against the trigger point (35% from viewport top)
-    const triggerY = viewportHeight * 0.35
-
-    for (let i = sectionMap.length - 1; i >= 0; i--) {
-      const item = sectionMap[i]
-      const el = document.getElementById(item.id)
-      if (!el) continue
-
-      const rect = el.getBoundingClientRect()
-      // Section is active if its top has reached or passed trigger line,
-      // and its bottom hasn't scrolled completely past the navbar
-      if (rect.top <= triggerY && rect.bottom >= 70) {
-        return item.nav
+    document.addEventListener('click', (e) => {
+      if (!navDropdown.contains(e.target)) {
+        setDesktopDropdown(false)
       }
-    }
-
-    return 'hero'
-  }
-
-  let ticking = false
-  function onScroll() {
-    if (!ticking) {
-      window.requestAnimationFrame(() => {
-        const activeNav = calculateActiveSection()
-        setActiveNav(activeNav)
-        ticking = false
-      })
-      ticking = true
-    }
-  }
-
-  // Hook scroll events (both native and Lenis)
-  window.addEventListener('scroll', onScroll, { passive: true })
-  if (lenis) {
-    lenis.on('scroll', onScroll)
-  }
-
-  // Hover animations for desktop navbar
-  desktopLinks.forEach((link) => {
-    link.addEventListener('mouseenter', () => {
-      isHovering = true
-      moveIndicatorToLink(link)
     })
-  })
 
-  if (navLinksContainer) {
-    navLinksContainer.addEventListener('mouseleave', () => {
-      isHovering = false
-      const activeLink = navLinksContainer.querySelector('a.active')
-      if (activeLink) {
-        moveIndicatorToLink(activeLink)
-      } else {
-        indicator.style.opacity = '0'
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setDesktopDropdown(false)
       }
     })
   }
 
-  // Window resize: recompute indicator position
-  window.addEventListener('resize', () => {
-    const activeLink = navLinksContainer?.querySelector('a.active')
-    if (activeLink) moveIndicatorToLink(activeLink)
-  })
+  // Mobile menu dropdown ("Lainnya")
+  if (mobileDropdown && mobileDropdownTrigger) {
+    mobileDropdownTrigger.addEventListener('click', () => {
+      const nextOpen = !mobileDropdown.classList.contains('is-open')
+      mobileDropdown.classList.toggle('is-open', nextOpen)
+      mobileDropdownTrigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false')
+    })
+  }
 
   // Mobile menu toggle
   if (toggle && mobileMenu) {
@@ -237,30 +89,28 @@ function initNavigation(lenis) {
     })
   }
 
-  // Smooth scroll untuk semua link [data-scroll-to]
+  // Smooth scroll untuk semua link [data-scroll-to] jika target ada di halaman ini
   document.querySelectorAll('[data-scroll-to]').forEach((el) => {
     el.addEventListener('click', (e) => {
+      const targetId = el.dataset.scrollTo
+      const targetEl = document.getElementById(targetId)
+      if (!targetEl) {
+        if (toggle && mobileMenu) {
+          toggle.classList.remove('active')
+          mobileMenu.classList.remove('active')
+        }
+        return
+      }
+
       e.preventDefault()
       if (toggle && mobileMenu) {
         toggle.classList.remove('active')
         mobileMenu.classList.remove('active')
       }
 
-      const targetId = el.dataset.scrollTo
-      const matched = sectionMap.find((item) => item.id === targetId)
-      if (matched) {
-        setActiveNav(matched.nav, true)
-      }
-
       scrollToSection(lenis, targetId)
     })
   })
-
-  // Initial call
-  setTimeout(() => {
-    const initialNav = calculateActiveSection()
-    setActiveNav(initialNav, true)
-  }, 150)
 }
 
 /* ============================================
@@ -317,13 +167,17 @@ function initProductFilter() {
   tabs.querySelectorAll('.product-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
       const filter = tab.dataset.filter
+      const maxVisible = parseInt(grid.dataset.maxVisible || '0', 10)
 
       tabs.querySelectorAll('.product-tab').forEach((t) => t.classList.remove('product-tab--active'))
       tab.classList.add('product-tab--active')
 
       const cards = grid.querySelectorAll('.product-card')
+      let shown = 0
       cards.forEach((card) => {
-        const show = filter === 'all' || card.dataset.category === filter
+        const matches = filter === 'all' || card.dataset.category === filter
+        const show = matches && (!maxVisible || shown < maxVisible)
+        if (show) shown++
         card.style.display = show ? '' : 'none'
       })
 
@@ -580,135 +434,56 @@ function initAboutStats() {
 }
 
 /* ============================================
-   Testimonials — auto-rotating quotes
-   (port Testimonials.tsx)
+   Testimonials — horizontal scroll saat halaman di-scroll
    ============================================ */
 function initTestimonials() {
-  const root = document.querySelector('[data-testimonials]')
-  if (!root) return
+  const container = document.querySelector('[data-testimonials-container]')
+  const track = document.querySelector('[data-testimonials-track]')
+  if (!container || !track) return
 
-  const dataEl = document.getElementById('testimonials-json-data') || root.querySelector('[data-testimonials-data]')
-  let testimonials = []
-  try {
-    testimonials = JSON.parse(dataEl?.textContent || '[]')
-  } catch {
-    testimonials = []
-  }
-  if (!testimonials.length) return
+  const progressBar = document.querySelector('[data-testimonials-progress]')
 
-  const card = root.querySelector('[data-testimonial-card]')
-  const starsEl = root.querySelector('[data-testimonial-stars]')
-  const textEl = root.querySelector('[data-testimonial-text]')
-  const avatarEl = root.querySelector('[data-testimonial-avatar]')
-  const nameEl = root.querySelector('[data-testimonial-name]')
-  const roleEl = root.querySelector('[data-testimonial-role]')
-  const dots = root.querySelectorAll('[data-testimonial-index]')
-  const prevBtn = document.getElementById('testimonial-prev')
-  const nextBtn = document.getElementById('testimonial-next')
-
-  let active = 0
-  let timer = null
-  const duration = 4000
-
-  const render = (index, animate = true) => {
-    const t = testimonials[index]
-    if (!t) return
-
-    const updateContent = () => {
-      if (starsEl) {
-        let starsHtml = ''
-        for (let s = 0; s < (t.stars || 5); s++) {
-          starsHtml += '<i class="fa-solid fa-star"></i>'
-        }
-        starsEl.innerHTML = starsHtml
-      }
-      if (textEl) {
-        textEl.textContent = `"${t.text}"`
-      }
-      if (avatarEl) {
-        if (t.avatar) {
-          avatarEl.innerHTML = `<img src="${t.avatar}" alt="${t.author}" class="testimonial-avatar-img" loading="lazy">`
-        } else {
-          avatarEl.textContent = t.author ? t.author[0] : 'U'
-        }
-      }
-      if (nameEl) nameEl.textContent = t.author
-      if (roleEl) roleEl.textContent = t.role
-
-      dots.forEach((d, i) => d.classList.toggle('testimonial-dot--active', i === index))
-    }
-
-    if (animate && card && typeof gsap !== 'undefined') {
-      gsap.to(card, {
-        opacity: 0.3,
-        y: 8,
-        duration: 0.18,
-        ease: 'power2.in',
-        onComplete: () => {
-          updateContent()
-          gsap.to(card, {
-            opacity: 1,
-            y: 0,
-            duration: 0.35,
-            ease: 'power2.out',
-          })
-        },
-      })
-    } else {
-      updateContent()
-    }
+  // Di mobile, kartu bisa digeser langsung (native swipe) lewat CSS.
+  if (window.innerWidth <= 768) {
+    if (progressBar) progressBar.style.display = 'none'
+    return
   }
 
-  const stopAutoRotate = () => {
-    if (timer) {
-      clearInterval(timer)
-      timer = null
-    }
-  }
+  const getTotalWidth = () => Math.max(track.scrollWidth - container.clientWidth, 0)
 
-  const startAutoRotate = () => {
-    stopAutoRotate()
-
-    timer = setInterval(() => {
-      active = (active + 1) % testimonials.length
-      render(active, true)
-    }, duration)
-  }
-
-  const goTo = (index) => {
-    active = (index + testimonials.length) % testimonials.length
-    render(active, true)
-    startAutoRotate()
-  }
-
-  dots.forEach((dot) => {
-    dot.addEventListener('click', () => {
-      const idx = parseInt(dot.dataset.testimonialIndex, 10)
-      goTo(idx)
-    })
+  gsap.to(track, {
+    x: () => -getTotalWidth(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: container,
+      start: 'center center',
+      end: () => `+=${getTotalWidth()}`,
+      scrub: 1,
+      pin: true,
+      pinSpacing: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+    },
   })
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      goTo(active - 1)
-    })
+  if (progressBar) {
+    gsap.fromTo(
+      progressBar,
+      { scaleX: 0 },
+      {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: container,
+          start: 'center center',
+          end: () => `+=${getTotalWidth()}`,
+          scrub: 1,
+        },
+      }
+    )
   }
 
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      goTo(active + 1)
-    })
-  }
-
-  if (card) {
-    card.addEventListener('mouseenter', stopAutoRotate)
-    card.addEventListener('mouseleave', startAutoRotate)
-    card.addEventListener('touchstart', stopAutoRotate, { passive: true })
-    card.addEventListener('touchend', startAutoRotate, { passive: true })
-  }
-
-  render(0, false)
-  startAutoRotate()
+  setTimeout(() => ScrollTrigger.refresh(), 800)
 }
 
 /* ============================================
@@ -867,12 +642,12 @@ function initHeroBannerCarousel() {
    Category Cards — filter & scroll to products
    ============================================ */
 function initCategoryCardActions() {
-  const cards = document.querySelectorAll('.cat-card[data-category-filter]')
-  if (!cards.length) return
+  const triggers = document.querySelectorAll('[data-category-filter]')
+  if (!triggers.length) return
 
-  cards.forEach((card) => {
-    const handleAction = () => {
-      const catKey = card.dataset.categoryFilter
+  triggers.forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const catKey = trigger.dataset.categoryFilter
       if (!catKey) return
 
       // Find matching product tab
@@ -886,15 +661,85 @@ function initCategoryCardActions() {
       if (target) {
         target.scrollIntoView({ behavior: 'smooth' })
       }
+    })
+  })
+}
+
+/* ============================================
+   Hash awal — pastikan halaman yang dibuka dengan
+   #section (mis. /#products dari tombol kembali di
+   halaman katalog) benar-benar berhenti di section itu
+   ============================================ */
+function initInitialHashScroll(lenis) {
+  const hash = window.location.hash.replace('#', '')
+  if (!hash) return
+
+  const target = document.getElementById(hash)
+  if (!target) return
+
+  // Tunggu reveal & ScrollTrigger selesai mengukur tinggi halaman.
+  window.setTimeout(() => {
+    const top = target.getBoundingClientRect().top
+
+    // Sudah berada di section tujuan (browser sudah menggulir sendiri).
+    if (top > -80 && top < 120) return
+
+    scrollToSection(lenis, hash)
+  }, 600)
+}
+
+/* ============================================
+   Page scroll lock — dipakai popup konfirmasi agar
+   halaman di belakangnya tidak ikut ter-scroll.
+
+   Sengaja TIDAK memakai overflow: hidden pada html/body:
+   body punya overflow-x: hidden, sehingga mengubah overflow
+   html membuat body jadi scroll container sendiri dan
+   position: sticky (card ringkasan kanan) ikut melompat.
+   Cukup hentikan Lenis + cegah event scroll native.
+   ============================================ */
+function initPageScrollLock(lenis) {
+  let locked = false
+
+  const isInsideDialog = (target) =>
+    target instanceof Element && Boolean(target.closest('.confirm-dialog, [data-lenis-prevent]'))
+
+  const blockNativeScroll = (event) => {
+    if (!locked || isInsideDialog(event.target)) return
+    if (event.cancelable) event.preventDefault()
+  }
+
+  document.addEventListener('page-scroll-lock', (event) => {
+    locked = Boolean(event.detail?.locked)
+
+    if (!lenis) return
+
+    if (locked) {
+      lenis.stop()
+    } else {
+      lenis.start()
+    }
+  })
+
+  // Perangkat touch / browser tanpa Lenis tetap terkunci tanpa mengubah layout.
+  window.addEventListener('touchmove', blockNativeScroll, { passive: false })
+  window.addEventListener('wheel', blockNativeScroll, { passive: false })
+
+  window.addEventListener('keydown', (event) => {
+    if (!locked) return
+
+    const scrollKeys = [' ', 'Spacebar', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End']
+    if (!scrollKeys.includes(event.key)) return
+
+    const target = event.target
+    if (
+      target instanceof HTMLElement &&
+      target.closest('input, textarea, select, button, a, [contenteditable="true"]')
+    ) {
+      return
     }
 
-    card.addEventListener('click', handleAction)
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault()
-        handleAction()
-      }
-    })
+    event.preventDefault()
   })
 }
 
@@ -908,14 +753,15 @@ function revealMain() {
   window.dispatchEvent(new Event('resize'))
 }
 
-// Preloader dulu, lalu main content muncul
-initPreloader(revealMain)
+// Main content langsung tampil tanpa loading screen
+revealMain()
 
 // Lenis + GSAP sync (port useLenis.ts)
 const lenis = initLenis()
 
 // Navigasi & scroll progress
 initNavigation(lenis)
+initPageScrollLock(lenis)
 initScrollProgress()
 
 // Takapedia Hero Banner Carousel
@@ -937,4 +783,5 @@ initAboutStats()
 initTestimonials()
 initCTA()
 initProductFilter()
-initOrderModal(lenis)
+initCart(lenis)
+initInitialHashScroll(lenis)

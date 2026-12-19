@@ -25,6 +25,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.auth' => \App\Http\Middleware\AdminSession::class,
             'superadmin' => EnsureSuperAdmin::class,
         ]);
+
+        // Item "Pesan Sekarang" hanya berlaku di halaman keranjang/checkout.
+        $middleware->web(append: [
+            \App\Http\Middleware\ClearBuyNow::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Endpoint API tidak boleh dirender sebagai halaman HTML

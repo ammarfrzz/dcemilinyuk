@@ -13,7 +13,7 @@ class SettingSeeder extends Seeder
     public const DEFAULTS = [
         'brand_name' => ["D'Cemilinyuk", 'general'],
         'brand_tagline' => ['Cemilan & Minuman Favorit Keluarga', 'general'],
-        'wa_number' => ['6281234567890', 'general'],
+        'wa_number' => ['6282184445857', 'general'],
         'support_email' => ['halo@dcemilinyuk.id', 'general'],
         'support_address' => ['Jakarta, Indonesia', 'general'],
 

@@ -1,4 +1,4 @@
-{{-- Testimonials: Auto-rotating customer reviews with Indonesian casual gimmick --}}
+{{-- Testimonials: kartu ulasan yang bergerak horizontal saat halaman di-scroll ke bawah --}}
 @php
     $testimonials = [
         [
@@ -42,7 +42,6 @@
             'tag' => 'Order Snack Box',
         ],
     ];
-    $active = $testimonials[0];
 @endphp
 
 <section class="section testimonials-section" id="testimonials">
@@ -52,80 +51,45 @@
     <div class="container">
         <div class="section-header text-center">
             <div data-text-reveal>
-                <div class="section-label">
-                    <i class="fa-solid fa-heart me-1"></i> Ulasan Cemilers
-                </div>
-                <h2 class="heading-lg">
-                    <span class="text-line">Apa Kata</span>
-                    <span class="text-line"><em>Mereka?</em></span>
+                <h2 class="heading-lg testimonials-heading">
+                    <span class="text-line">Apa Kata <em>Mereka?</em></span>
                 </h2>
-                <p class="text-body" style="max-width: 520px; margin: 0 auto;">
-                    Cerita jujur dan pengalaman seru dari temen-temen yang udah nyobain enaknya cemilan DcemilinYuk!
+                <p class="text-body testimonials-intro">
+                    Scroll ke bawah untuk menjelajahi cerita jujur dan pengalaman seru dari
+                    temen-temen yang udah nyobain enaknya cemilan DcemilinYuk.
                 </p>
             </div>
         </div>
+    </div>
 
-        <div class="testimonials-content" data-testimonials>
-            {{-- Kartu Testimoni dengan Desain Modern Glassmorphism --}}
-            <div class="testimonial-card" data-testimonial-card>
-                {{-- Quote Watermark Background Icon --}}
-                <div class="testimonial-quote-bg" aria-hidden="true">
-                    <i class="fa-solid fa-quote-right"></i>
-                </div>
+    <div class="testimonials-hscroll" data-testimonials-container>
+        <div class="testimonials-track" data-testimonials-track>
+            @foreach ($testimonials as $t)
+                <article class="testimonial-card testimonial-card--slide">
+                    <div class="testimonial-quote-bg" aria-hidden="true">
+                        <i class="fa-solid fa-quote-right"></i>
+                    </div>
 
-                {{-- Card Top Header: Stars & Score --}}
-                <div class="testimonial-card__header">
-                    <div class="testimonial-stars-wrap">
-                        <div class="testimonial-stars" data-testimonial-stars>
-                            @for ($s = 0; $s < $active['stars']; $s++)
-                                <i class="fa-solid fa-star"></i>
-                            @endfor
+                    <div class="testimonial-body">
+                        <div class="testimonial-text">"{{ $t['text'] }}"</div>
+                    </div>
+
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">
+                            <img src="{{ $t['avatar'] }}" alt="{{ $t['author'] }}"
+                                 class="testimonial-avatar-img" loading="lazy">
                         </div>
-                        <span class="testimonial-rating-score">5.0</span>
+                        <div class="testimonial-info">
+                            <div class="testimonial-name">{{ $t['author'] }}</div>
+                            <div class="testimonial-role">{{ $t['role'] }}</div>
+                        </div>
                     </div>
-                </div>
+                </article>
+            @endforeach
+        </div>
 
-                {{-- Quote Body --}}
-                <div class="testimonial-body">
-                    <div class="testimonial-text" data-testimonial-text>
-                        "{{ $active['text'] }}"
-                    </div>
-                </div>
-
-                {{-- Card Footer: Author Profile --}}
-                <div class="testimonial-author">
-                    <div class="testimonial-avatar" data-testimonial-avatar>
-                        <img src="{{ $active['avatar'] }}" alt="{{ $active['author'] }}" class="testimonial-avatar-img" loading="lazy">
-                    </div>
-                    <div class="testimonial-info">
-                        <div class="testimonial-name" data-testimonial-name>{{ $active['author'] }}</div>
-                        <div class="testimonial-role" data-testimonial-role>{{ $active['role'] }}</div>
-                    </div>
-                </div>
-            </div>
-
-            {{-- Controls: Navigasi Prev/Next & Dots yang Elegan --}}
-            <div class="testimonial-controls">
-                <button type="button" class="testimonial-nav-btn prev-btn" id="testimonial-prev" aria-label="Testimoni Sebelumnya">
-                    <i class="fa-solid fa-arrow-left"></i>
-                </button>
-
-                <div class="testimonial-dots" data-testimonial-dots>
-                    @foreach ($testimonials as $i => $t)
-                        <button class="testimonial-dot {{ $i === 0 ? 'testimonial-dot--active' : '' }}"
-                                data-testimonial-index="{{ $i }}"
-                                type="button"
-                                aria-label="Lihat testimoni {{ $i + 1 }} dari {{ $t['author'] }}"></button>
-                    @endforeach
-                </div>
-
-                <button type="button" class="testimonial-nav-btn next-btn" id="testimonial-next" aria-label="Testimoni Selanjutnya">
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-
-            {{-- JSON Data untuk rotasi otomatis --}}
-            <script type="application/json" id="testimonials-json-data" data-testimonials-data>{!! json_encode($testimonials) !!}</script>
+        <div class="testimonials-progress" aria-hidden="true">
+            <span class="testimonials-progress__bar" data-testimonials-progress></span>
         </div>
     </div>
 </section>

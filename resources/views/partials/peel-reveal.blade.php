@@ -1,13 +1,14 @@
 {{-- PeelReveal: bars peel away saat scroll, konten "Kenapa Pilih Kami" (port PeelReveal.tsx) --}}
 <section class="peel section" id="peel">
-    <div class="peel__bars" id="peel-bars"></div>
     <div class="peel__content container" id="peel-content">
         <div class="peel__grid">
             <div class="peel__text">
                 <h2 class="heading-lg">Kenapa Pilih <em>Kami?</em></h2>
                 <p class="text-body peel__desc">
                     Kami berkomitmen menyajikan cemilan dan minuman terbaik dari pedagang kecil lokal.
-                    Kualitas terjamin, harga terjangkau, dan pelayanan ramah.
+                    Kualitas terjamin, harga terjangkau, dan pelayanan ramah. Setiap produk dipilih
+                    dengan teliti, mulai dari rasa, kebersihan, hingga cara pengemasannya. Kami juga
+                    ingin pedagang lokal terus tumbuh dan dikenal lebih luas lewat setiap pesananmu.
                 </p>
                 <div class="peel__features">
                     <div class="peel__feature">

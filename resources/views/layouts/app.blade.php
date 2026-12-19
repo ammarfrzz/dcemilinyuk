@@ -23,18 +23,20 @@
 </head>
 <body>
     <div class="app">
-        @if (request()->routeIs('home'))
-            @include('partials.preloader')
-        @endif
         <div class="grain"></div>
         <div class="scroll-progress" id="scroll-progress"></div>
-        @include('partials.navigation')
+        @unless (request()->routeIs('cart.index') || request()->routeIs('checkout.success'))
+            @include('partials.navigation')
+        @endunless
 
         <main class="main {{ !request()->routeIs('home') ? 'main--visible' : '' }}" id="main">
             @yield('content')
         </main>
 
-        @include('partials.order-modal')
+        @unless (request()->routeIs('cart.index'))
+            @include('partials.cart-drawer')
+        @endunless
     </div>
+    @stack('scripts')
 </body>
 </html>

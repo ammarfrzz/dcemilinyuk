@@ -299,7 +299,7 @@ class Product extends Model
             return $this->whatsapp_order_link;
         }
 
-        $number = config('dcemilinyuk.wa_number', '6281234567890');
+        $number = config('dcemilinyuk.wa_number', '6282184445857');
 
         $message = sprintf(
             "Halo, saya ingin pesan:\n\n*%s*\nHarga: %s\n\nMohon info detail dan cara pembayarannya. Terima kasih!",

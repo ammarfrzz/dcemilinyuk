@@ -148,7 +148,7 @@
                             <td class="text-bold">{{ $order->order_number }}</td>
                             <td>{{ $order->customer_name }}</td>
                             <td>{{ $order->order_date?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
-                            <td>{{ $order->product_name }}</td>
+                            <td>{{ $order->product_summary }}</td>
                             <td class="price-text">{{ $order->formatted_total }}</td>
                             <td>
                                 <span class="badge {{ $order->status_badge_class }}">
