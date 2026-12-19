@@ -50,6 +50,23 @@ class AdminOrderTest extends TestCase
             ->assertViewHas('totalOrdersCount', 1);
     }
 
+    public function test_admin_can_view_order_detail(): void
+    {
+        $order = $this->makeOrder([
+            'order_notes' => 'Tanpa sambal',
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get(route('admin.orders.show', $order->id))
+            ->assertOk()
+            ->assertSee($order->order_number)
+            ->assertSee('Budi Santoso')
+            ->assertSee('081234567890')
+            ->assertSee('budi@example.com')
+            ->assertSee('Jl. Merdeka No. 10')
+            ->assertSee('Tanpa sambal');
+    }
+
     public function test_admin_can_update_order_status(): void
     {
         $order = $this->makeOrder();

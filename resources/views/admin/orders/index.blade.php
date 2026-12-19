@@ -55,10 +55,14 @@
                 <tbody>
                     @forelse ($orders as $order)
                         <tr>
-                            <td class="text-bold">{{ $order->order_number }}</td>
+                            <td>
+                                <div class="text-bold">{{ $order->order_number }}</div>
+                                <a href="{{ route('admin.orders.show', $order->id) }}" class="btn-detail-order" style="margin-top: 8px;">
+                                    <i class="fa-solid fa-circle-info"></i> Detail Pesanan
+                                </a>
+                            </td>
                             <td class="customer-info-cell">
                                 <div class="cust-name">{{ $order->customer_name }}</div>
-                                <div class="cust-email">{{ $order->customer_email }}</div>
                             </td>
                             <td>{{ $order->order_date }}</td>
                             <td>{{ $order->items_count }}</td>

@@ -189,6 +189,29 @@ class Order extends Model
         return $this->status === self::STATUS_CANCELLED;
     }
 
+    public function getPaymentStatusLabelAttribute(): string
+    {
+        return match ($this->payment_status) {
+            self::PAYMENT_STATUS_PENDING => 'Menunggu Pembayaran',
+            self::PAYMENT_STATUS_PENDING_VERIFICATION => 'Menunggu Verifikasi',
+            self::PAYMENT_STATUS_COD_PENDING => 'Bayar di Tempat (COD)',
+            self::PAYMENT_STATUS_PAID => 'Lunas',
+            self::PAYMENT_STATUS_CANCELLED => 'Dibatalkan',
+            default => 'Belum Dipilih',
+        };
+    }
+
+    public function getPaymentStatusBadgeClassAttribute(): string
+    {
+        return match ($this->payment_status) {
+            self::PAYMENT_STATUS_PAID => 'badge-success',
+            self::PAYMENT_STATUS_PENDING_VERIFICATION => 'badge-warning',
+            self::PAYMENT_STATUS_COD_PENDING => 'badge-info',
+            self::PAYMENT_STATUS_CANCELLED => 'badge-danger',
+            default => 'badge-secondary',
+        };
+    }
+
     public function getFormattedServiceFeeAttribute(): string
     {
         return $this->service_fee > 0
