@@ -42,7 +42,7 @@
                 <div class="detail-info-row">
                     <span class="detail-info-label">Tanggal Pesanan</span>
                     <span class="detail-info-value">
-                        {{ $order->order_date ? $order->order_date->format('d M Y, H:i') : '-' }}
+                        {{ $order->order_date ? $order->order_date->translatedFormat('d M Y, H:i').' WIB' : '-' }}
                     </span>
                 </div>
                 <div class="detail-info-row">

@@ -106,7 +106,7 @@
                                 </span>
                             </td>
                             <td style="color: #64748b; font-size: 13px;">
-                                {{ $prod->updated_at ? $prod->updated_at->translatedFormat('d M Y, H:i') : '12 Okt 2023, 14:20' }}
+                                {{ $prod->updated_at ? $prod->updated_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}
                             </td>
                             <td style="text-align: center;">
                                 <button type="button" 

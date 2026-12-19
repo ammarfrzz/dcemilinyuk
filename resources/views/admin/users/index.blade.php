@@ -95,7 +95,7 @@
                                     {{ $user->is_active ? 'Aktif' : 'Nonaktif' }}
                                 </span>
                             </td>
-                            <td>{{ $user->last_login_at?->translatedFormat('d M Y, H:i') ?? '-' }}</td>
+                            <td>{{ $user->last_login_at ? $user->last_login_at->translatedFormat('d M Y, H:i') . ' WIB' : '-' }}</td>
                             <td style="text-align: center;">
                                 <button type="button" class="btn-orange-sm"
                                         data-user-id="{{ $user->id }}"

@@ -11,7 +11,7 @@
         </div>
         <div class="page-actions">
             <div class="last-update-tag">
-                <i class="fa-regular fa-clock"></i> Last Update: Hari Ini, 14:30
+                <i class="fa-regular fa-clock"></i> Last Update: <span id="lastUpdateClock">{{ now()->translatedFormat('d M Y, H:i:s') }} WIB</span>
             </div>
         </div>
     </div>
@@ -61,7 +61,7 @@
                             <td class="customer-info-cell">
                                 <div class="cust-name">{{ $order->customer_name }}</div>
                             </td>
-                            <td>{{ $order->order_date }}</td>
+                            <td>{{ $order->order_date?->translatedFormat('d M Y, H:i') ?? '-' }} WIB</td>
                             <td>
                                 @if ($order->items->isNotEmpty())
                                     <span class="text-bold" style="font-weight: 600;">{{ $order->items->first()->product_name }}</span>
@@ -187,6 +187,24 @@
 
 @push('scripts')
 <script>
+    // Jam "Last Update" real-time mengikuti waktu saat ini (zona Asia/Jakarta).
+    (function updateClock() {
+        const clock = document.getElementById('lastUpdateClock');
+        if (!clock) return;
+        const format = () => {
+            const now = new Date();
+            const date = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric'
+            }).format(now).replace('.', '');
+            const time = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).format(now);
+            clock.textContent = `${date}, ${time} WIB`;
+        };
+        format();
+        setInterval(format, 1000);
+    })();
+
     function openDeleteModal(orderId, orderNumber) {
         document.getElementById('deleteOrderNumber').textContent = orderNumber;
         document.getElementById('formDeleteOrder').action = `/admin/orders/${orderId}`;
