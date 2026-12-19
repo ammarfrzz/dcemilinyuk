@@ -1051,6 +1051,30 @@ body.admin-body {
     gap: 16px;
 }
 
+.user-filter-row {
+    display: grid;
+    grid-template-columns: minmax(200px, 2fr) minmax(130px, 1fr) minmax(130px, 1fr) auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.user-filter-row .form-input,
+.user-filter-row .form-select-full {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+}
+
+.user-filter-row .btn-primary {
+    height: 44px;
+    padding: 0 22px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 /* ===================================================================
    ADMIN LOGIN VIEW STYLES
    =================================================================== */
@@ -1562,5 +1586,13 @@ body.admin-body {
     
     .form-row-2 {
         grid-template-columns: 1fr;
+    }
+
+    .user-filter-row {
+        grid-template-columns: 1fr;
+    }
+
+    .user-filter-row .btn-primary {
+        width: 100%;
     }
 }

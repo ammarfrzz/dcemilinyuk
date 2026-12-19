@@ -49,6 +49,13 @@ class AdminUserController extends Controller
         return view('admin.users.index', compact('users', 'summary'));
     }
 
+    public function show($id)
+    {
+        $user = User::findOrFail($id);
+
+        return view('admin.users.show', compact('user'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

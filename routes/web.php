@@ -87,6 +87,7 @@ Route::prefix('admin')->middleware('admin.auth')->name('admin.')->group(function
         Route::put('/manage-pengaturan', [AdminSettingController::class, 'update'])->name('settings.update');
 
         Route::get('/manage-pengguna', [AdminUserController::class, 'index'])->name('users.index');
+        Route::get('/manage-pengguna/{id}', [AdminUserController::class, 'show'])->name('users.show');
         Route::post('/users', [AdminUserController::class, 'store'])->name('users.store');
         Route::put('/users/{id}', [AdminUserController::class, 'update'])->name('users.update');
         Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->name('users.destroy');
