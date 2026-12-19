@@ -17,6 +17,10 @@
                     onclick="openStatusModal({{ $order->id }}, '{{ $order->order_number }}', '{{ $order->status }}')">
                 <i class="fa-solid fa-pen-to-square"></i> Ubah Status
             </button>
+            <button type="button" class="btn-danger"
+                    onclick="openDeleteModal({{ $order->id }}, '{{ $order->order_number }}')">
+                <i class="fa-solid fa-trash-can"></i> Hapus Pesanan
+            </button>
             <a href="{{ route('admin.orders.index') }}" class="btn-secondary">
                 <i class="fa-solid fa-arrow-left"></i> Kembali ke Riwayat Pesanan
             </a>
@@ -164,6 +168,35 @@
 @endsection
 
 @section('modals')
+    {{-- Modal Hapus Pesanan --}}
+    <div class="modal-backdrop" id="modalDeleteOrder">
+        <div class="modal-box" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Hapus Pesanan</h3>
+                <button type="button" class="modal-close-btn" onclick="closeModal('modalDeleteOrder')">&times;</button>
+            </div>
+            <form id="formDeleteOrder" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="modal-body">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 42px; height: 42px; border-radius: 12px; background-color: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+                        <p style="font-size: 14px; color: #475569; margin: 0; line-height: 1.6;">
+                            Apakah Anda yakin ingin menghapus pesanan <strong id="deleteOrderNumber" style="color: #0f172a;"></strong> dari riwayat?
+                            <br><span style="color: #dc2626; font-size: 13px;">Tindakan ini tidak dapat dibatalkan.</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('modalDeleteOrder')">Batal</button>
+                    <button type="submit" class="btn-danger">Hapus Pesanan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     {{-- Modal Ubah Status --}}
     <div class="modal-backdrop" id="modalChangeStatus">
         <div class="modal-box" style="max-width: 420px;">
@@ -180,9 +213,9 @@
                     <div class="form-group">
                         <label class="form-label" for="orderStatusSelect">Status Pesanan</label>
                         <select name="status" id="orderStatusSelect" class="form-select-full">
-                            @foreach (\App\Models\Order::STATUSES as $status)
-                                <option value="{{ $status }}" {{ $order->status === $status ? 'selected' : '' }}>{{ $status }}</option>
-                            @endforeach
+                            <option value="Diproses" {{ $order->status === 'Diproses' ? 'selected' : '' }}>Diproses</option>
+                            <option value="Dikirim" {{ $order->status === 'Dikirim' ? 'selected' : '' }}>Dikirim</option>
+                            <option value="Selesai" {{ $order->status === 'Selesai' ? 'selected' : '' }}>Selesai</option>
                         </select>
                     </div>
                 </div>
@@ -197,6 +230,12 @@
 
 @push('scripts')
 <script>
+    function openDeleteModal(orderId, orderNumber) {
+        document.getElementById('deleteOrderNumber').textContent = orderNumber;
+        document.getElementById('formDeleteOrder').action = `/admin/orders/${orderId}`;
+        openModal('modalDeleteOrder');
+    }
+
     function openStatusModal(orderId, orderNumber, currentStatus) {
         document.getElementById('modalOrderNumber').textContent = orderNumber;
         document.getElementById('orderStatusSelect').value = currentStatus;

@@ -83,4 +83,15 @@ class AdminOrderController extends Controller
             "Status pesanan {$order->order_number} berhasil diubah dari '{$oldStatus}' menjadi '{$validated['status']}'."
         );
     }
+
+    public function destroy($id)
+    {
+        $order = Order::findOrFail($id);
+        $orderNumber = $order->order_number;
+
+        $order->delete();
+
+        return redirect()->route('admin.orders.index')
+            ->with('success', "Pesanan {$orderNumber} berhasil dihapus dari riwayat.");
+    }
 }

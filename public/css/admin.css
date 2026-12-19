@@ -1256,14 +1256,8 @@ body.admin-body {
    =================================================================== */
 
 .btn-detail-order {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    padding: 5px 12px;
-    border-radius: 8px;
-    border: 1px solid #ffd8bf;
-    background-color: #fff9f5;
+    display: inline-block;
+    margin-top: 6px;
     color: #ff6a00;
     font-size: 12px;
     font-weight: 700;
@@ -1273,10 +1267,55 @@ body.admin-body {
 }
 
 .btn-detail-order:hover {
-    background-color: #ff6a00;
-    border-color: #ff6a00;
+    color: #e85f00;
+    text-decoration: none;
+}
+
+.btn-delete-order {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+    background-color: #fef2f2;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: var(--adm-transition);
+}
+
+.btn-delete-order:hover {
+    background-color: #dc2626;
+    border-color: #dc2626;
     color: #ffffff;
+}
+
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
+    transition: var(--adm-transition);
+}
+
+.btn-danger:hover {
+    background-color: #b91c1c;
     transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.3);
 }
 
 .product-more-link {

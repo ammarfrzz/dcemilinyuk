@@ -113,6 +113,37 @@ class AdminOrderTest extends TestCase
         $this->assertCount(1, $response->viewData('orders')->items());
     }
 
+    public function test_admin_can_delete_order(): void
+    {
+        $order = $this->makeOrder();
+
+        $this->actingAs($this->admin())
+            ->delete(route('admin.orders.destroy', $order->id))
+            ->assertRedirect(route('admin.orders.index'));
+
+        $this->assertDatabaseMissing('orders', ['id' => $order->id]);
+    }
+
+    public function test_guest_cannot_delete_order(): void
+    {
+        $order = $this->makeOrder();
+
+        $this->delete(route('admin.orders.destroy', $order->id))
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('orders', ['id' => $order->id]);
+    }
+
+    public function test_status_filter_options_exclude_cancelled_and_awaiting_payment(): void
+    {
+        $response = $this->actingAs($this->admin())
+            ->get(route('admin.orders.index'));
+
+        $response->assertOk();
+        $response->assertDontSee('<option value="Dibatalkan"', false);
+        $response->assertDontSee('<option value="Menunggu Pembayaran"', false);
+    }
+
     public function test_guest_cannot_update_order_status(): void
     {
         $order = $this->makeOrder();

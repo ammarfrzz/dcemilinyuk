@@ -59,6 +59,7 @@ Route::prefix('admin')->middleware('admin.auth')->name('admin.')->group(function
     Route::get('/orders', [AdminOrderController::class, 'index']); // Alias
     Route::get('/orders/{id}', [AdminOrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{id}/status', [AdminOrderController::class, 'updateStatus'])->name('orders.update-status');
+    Route::delete('/orders/{id}', [AdminOrderController::class, 'destroy'])->name('orders.destroy');
 
     // 3. Manage Produk
     Route::get('/manage-produk', [AdminProductController::class, 'index'])->name('products.index');
