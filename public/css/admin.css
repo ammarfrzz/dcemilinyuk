@@ -768,6 +768,61 @@ body.admin-body {
     gap: 10px;
 }
 
+/* Numbered Pagination */
+.pagination-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pagination-num,
+.pagination-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 9px;
+    border: 1px solid var(--adm-card-border);
+    background-color: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: var(--adm-transition);
+}
+
+.pagination-num:hover,
+.pagination-btn:hover {
+    border-color: #ff6a00;
+    color: #ff6a00;
+    background-color: #fff9f5;
+}
+
+.pagination-num.active {
+    background-color: #ff6a00;
+    border-color: #ff6a00;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 106, 0, 0.25);
+}
+
+.pagination-btn.disabled {
+    color: #cbd5e1;
+    background-color: #f8fafc;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.pagination-ellipsis {
+    color: #94a3b8;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 2px;
+}
+
 /* ===================================================================
    CATEGORIES GRID (Manage Kategori)
    =================================================================== */

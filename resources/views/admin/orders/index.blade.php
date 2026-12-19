@@ -108,17 +108,7 @@
                 Menampilkan {{ $orders->count() }} dari {{ $totalOrdersCount }} Pesanan
             </div>
             <div class="table-footer-pagination">
-                @if ($orders->onFirstPage())
-                    <button class="btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;">Sebelumnya</button>
-                @else
-                    <a href="{{ $orders->previousPageUrl() }}" class="btn-secondary">Sebelumnya</a>
-                @endif
-
-                @if ($orders->hasMorePages())
-                    <a href="{{ $orders->nextPageUrl() }}" class="btn-primary" style="padding: 9px 20px;">Selanjutnya</a>
-                @else
-                    <button class="btn-primary" disabled style="opacity: 0.6; cursor: not-allowed; padding: 9px 20px;">Selanjutnya</button>
-                @endif
+                @include('admin.partials.pagination', ['paginator' => $orders])
             </div>
         </div>
     </div>

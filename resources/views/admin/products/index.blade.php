@@ -101,17 +101,7 @@
                 Menampilkan {{ $products->count() }} dari {{ $totalProductsCount }} Produk
             </div>
             <div class="table-footer-pagination">
-                @if ($products->onFirstPage())
-                    <button class="btn-secondary" disabled style="opacity: 0.6; cursor: not-allowed;">Sebelumnya</button>
-                @else
-                    <a href="{{ $products->previousPageUrl() }}" class="btn-secondary">Sebelumnya</a>
-                @endif
-
-                @if ($products->hasMorePages())
-                    <a href="{{ $products->nextPageUrl() }}" class="btn-primary" style="padding: 9px 20px;">Selanjutnya</a>
-                @else
-                    <button class="btn-primary" disabled style="opacity: 0.6; cursor: not-allowed; padding: 9px 20px;">Selanjutnya</button>
-                @endif
+                @include('admin.partials.pagination', ['paginator' => $products])
             </div>
         </div>
     </div>
